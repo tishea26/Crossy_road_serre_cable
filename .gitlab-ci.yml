@@ -4,13 +4,19 @@ stages:
 
 test:
   stage: test
+  image: ubuntu:latest
+  before_script:
+    - apt-get update && apt-get install -y clang make
   script:
-    - make test
+    - make test CC=clang
 
 build:
   stage: build
+  image: ubuntu:latest
+  before_script:
+    - apt-get update && apt-get install -y clang make
   script:
-    - make all
+    - make all CC=clang
   artifacts:
     paths:
-      - bin/  # Adjust this path to match where your executables are stored
+      - bin/
