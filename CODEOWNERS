@@ -1,0 +1,13 @@
+# The CODEOWNERS file assigns ownership to the different parts of the project
+
+[Source]
+/src/ai/ @marion.kulesza
+/src/core/ @maxence.osawa-bourbon
+/src/ui/cli/ @salif.veret
+/src/ui/gui/ @nicolas.russo
+
+[Testing]
+/tests/ai/ @marion.kulesza
+/tests/core/ @maxence.osawa-bourbon
+/tests/ui/cli/ @salif.veret
+/tests/ui/gui/ @nicolas.russo

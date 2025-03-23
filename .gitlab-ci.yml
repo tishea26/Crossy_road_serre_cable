@@ -1,0 +1,16 @@
+stages:
+  - test
+  - build
+
+test:
+  stage: test
+  script:
+    - make test
+
+build:
+  stage: build
+  script:
+    - make all
+  artifacts:
+    paths:
+      - bin/  # Adjust this path to match where your executables are stored
