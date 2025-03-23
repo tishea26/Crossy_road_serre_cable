@@ -59,10 +59,8 @@ BUILD_TYPE ?= debug
 
 ifeq ($(BUILD_TYPE),release)
     CFLAGS += -O3 -DNDEBUG
-    BUILD_SUFFIX = .release
 else
     CFLAGS += $(DEBUGFLAGS)
-    BUILD_SUFFIX = .debug
 endif
 
 # Detect platform
@@ -73,6 +71,7 @@ else ifeq ($(UNAME), Linux)
     PLATFORM = linux
 else
     PLATFORM = windows
+	TARGET_EXTENSION = ".exe"
 endif
 
 # Version information from git (if available)
@@ -114,12 +113,14 @@ TEST_CLI_SRC_OBJ = $(patsubst $(SRC_DIR)/%.c,$(TEST_SRC_OBJ_DIR)/%.o,$(CLI_SRC))
 TEST_GUI_SRC_OBJ = $(patsubst $(SRC_DIR)/%.c,$(TEST_SRC_OBJ_DIR)/%.o,$(GUI_SRC))
 
 # Targets
-CLI_TARGET = $(BIN_DIR)/$(PROJECT)_cli$(BUILD_SUFFIX)
-GUI_TARGET = $(BIN_DIR)/$(PROJECT)_gui$(BUILD_SUFFIX)
-TEST_CORE_TARGET = $(BIN_DIR)/test_core$(BUILD_SUFFIX)
-TEST_AI_TARGET = $(BIN_DIR)/test_ai$(BUILD_SUFFIX)
-TEST_CLI_TARGET = $(BIN_DIR)/test_cli$(BUILD_SUFFIX)
-TEST_GUI_TARGET = $(BIN_DIR)/test_gui$(BUILD_SUFFIX)
+TARGET_PREFIX = $(BIN_DIR)/$(PROJECT)
+TARGET_SUFFIX = $(GIT_VERSION)-$(PLATFORM)-$(BUILD_TYPE)$(TARGET_EXTENSION)
+CLI_TARGET = $(TARGET_PREFIX)-cli-$(TARGET_SUFFIX)
+GUI_TARGET = $(TARGET_PREFIX)-gui-$(TARGET_SUFFIX)
+TEST_CORE_TARGET = $(TARGET_PREFIX)-test-core-$(TARGET_SUFFIX)
+TEST_AI_TARGET = $(TARGET_PREFIX)-test-ai-$(TARGET_SUFFIX)
+TEST_CLI_TARGET = $(TARGET_PREFIX)-test-cli-$(TARGET_SUFFIX)
+TEST_GUI_TARGET = $(TARGET_PREFIX)-test-gui-$(TARGET_SUFFIX)
 
 ######################################
 #                HELP                #
