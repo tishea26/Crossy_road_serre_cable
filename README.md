@@ -52,7 +52,7 @@ make run
 If you just want to run the CLI version of the game, you can use
 
 ```sh
-make run-cli
+make run/cli
 ```
 
 ## Contributing
