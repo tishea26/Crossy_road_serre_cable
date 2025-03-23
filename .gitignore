@@ -56,7 +56,6 @@ dkms.conf
 
 # Binaries
 bin/*
-!bin/.gitkeep
 
 # Docs
 docs/out/*
