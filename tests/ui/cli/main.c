@@ -1,4 +1,6 @@
+#include <stdio.h>
+
 int main(int argc, char const *argv[]) {
-    /* code */
+    printf("Testing the CLI...\n");
     return 0;
 }
