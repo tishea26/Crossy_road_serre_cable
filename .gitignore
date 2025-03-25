@@ -53,6 +53,7 @@ dkms.conf
 
 # macOS
 .DS_Store
+.vscode
 
 # Binaries
 bin/*
