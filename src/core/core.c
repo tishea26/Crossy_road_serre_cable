@@ -8,11 +8,7 @@
 #include <stdlib.h>
 
 #include "core.h"
-
-/* Generate a random integer between `start` and `end` (excluded) */
-int crossy_randint(int start, int end) {
-    return rand() % (end - start + 1) + start;
-}
+#include "utils/random.h"
 
 /* The possible obstacles to have in a line */
 const CrossyObstacle CROSSY_OBSTACLES[CROSSY_NUMBER_OF_OBSTACLES] = {
