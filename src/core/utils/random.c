@@ -1,3 +1,5 @@
+#include <stdlib.h>
+
 #include "random.h"
 
 int crossy_randint(int start, int end) {

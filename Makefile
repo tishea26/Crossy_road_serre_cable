@@ -21,6 +21,7 @@ DEBUGFLAGS = -fsanitize=address -g
 
 # Binary name
 PROJECT = crossy
+VERSION = 1.0
 
 # Directory structure
 SRC_DIR = src
@@ -46,6 +47,32 @@ TEST_GUI_DIR = $(TEST_DIR)/ui/gui
 TESTING_OBJ_DIR = $(OBJ_DIR)/testing
 TEST_OBJ_DIR = $(TESTING_OBJ_DIR)/tests
 TEST_SRC_OBJ_DIR = $(TESTING_OBJ_DIR)/src
+
+######################################
+#             LIBRARIES              #
+######################################
+
+# SDL2
+ifndef SDL2_CFLAGS
+ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
+SDL2_CFLAGS = $(shell sdl2-config --cflags)
+else ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
+SDL2_CFLAGS = $(shell pkg-config --cflags sdl2)
+else
+$(error "SDL2 not found. Please install it or provide the `SDL2_CFLAGS` flag manually.")
+endif
+endif
+
+ifndef SDL2_LDFLAGS
+ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
+SDL2_LDFLAGS = $(shell sdl2-config --libs)
+else ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
+SDL2_LDFLAGS = $(shell pkg-config --libs sdl2)
+else
+$(error "SDL2 not found. Please install it or provide the `SDL2_LDFLAGS` manually.")
+endif
+endif
+
 
 ######################################
 #               CHECKS               #
@@ -77,16 +104,16 @@ endif
 # Version information from git (if available)
 GIT_VERSION := $(shell git describe --tags --always 2>/dev/null || echo "unknown")
 BUILD_DATE := $(shell date +"%Y-%m-%d")
-CFLAGS += -DVERSION=\"$(GIT_VERSION)\" -DBUILD_DATE=\"$(BUILD_DATE)\" -DPLATFORM=\"$(PLATFORM)\"
+CFLAGS += -DVERSION=\"$(VERSION)-$(GIT_VERSION)\" -DBUILD_DATE=\"$(BUILD_DATE)\" -DPLATFORM=\"$(PLATFORM)\"
 
 # Add TESTING flag to test objects
 TEST_CFLAGS = $(CFLAGS) -DTESTING
 
 # Source files
-CORE_SRC = $(wildcard $(CORE_DIR)/*.c)
-AI_SRC = $(wildcard $(AI_DIR)/*.c)
-CLI_SRC = $(wildcard $(CLI_DIR)/*.c)
-GUI_SRC = $(wildcard $(GUI_DIR)/*.c)
+CORE_SRC = $(wildcard $(CORE_DIR)/*.c) $(wildcard $(CORE_DIR)/**/*.c)
+AI_SRC = $(wildcard $(AI_DIR)/*.c) $(wildcard $(AI_DIR)/**/*.c)
+CLI_SRC = $(wildcard $(CLI_DIR)/*.c) $(wildcard $(CLI_DIR)/**/*.c)
+GUI_SRC = $(wildcard $(GUI_DIR)/*.c) $(wildcard $(GUI_DIR)/**/*.c)
 
 # Object files
 CORE_OBJ = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(CORE_SRC))
@@ -114,7 +141,7 @@ TEST_GUI_SRC_OBJ = $(patsubst $(SRC_DIR)/%.c,$(TEST_SRC_OBJ_DIR)/%.o,$(GUI_SRC))
 
 # Targets
 TARGET_PREFIX = $(BIN_DIR)/$(PROJECT)
-TARGET_SUFFIX = $(GIT_VERSION)-$(PLATFORM)-$(BUILD_TYPE)$(TARGET_EXTENSION)
+TARGET_SUFFIX = $(VERSION)-$(GIT_VERSION)-$(PLATFORM)-$(BUILD_TYPE)$(TARGET_EXTENSION)
 CLI_TARGET = $(TARGET_PREFIX)-cli-$(TARGET_SUFFIX)
 GUI_TARGET = $(TARGET_PREFIX)-gui-$(TARGET_SUFFIX)
 TEST_CORE_TARGET = $(TARGET_PREFIX)-test-core-$(TARGET_SUFFIX)
@@ -173,7 +200,7 @@ help:
 	@echo "Current configuration:"
 	@echo "  $(shell tput bold)Platform:    $(PLATFORM)$(shell tput sgr0)"
 	@echo "  $(shell tput bold)Build type:  $(BUILD_TYPE)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Version:     $(GIT_VERSION)$(shell tput sgr0)"
+	@echo "  $(shell tput bold)Version:     $(VERSION)-$(GIT_VERSION)$(shell tput sgr0)"
 	@echo "  $(shell tput bold)Build date:  $(BUILD_DATE)$(shell tput sgr0)"
 	@echo ""
 	@echo "For more information, visit the repository at"
@@ -185,7 +212,7 @@ info:
 	@echo "$(shell tput bold)🔍 Build Configuration:$(shell tput sgr0)"
 	@echo "  $(shell tput bold)Platform:    $(PLATFORM)$(shell tput sgr0)"
 	@echo "  $(shell tput bold)Build type:  $(BUILD_TYPE)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Version:     $(GIT_VERSION)$(shell tput sgr0)"
+	@echo "  $(shell tput bold)Version:     $(VERSION)-$(GIT_VERSION)$(shell tput sgr0)"
 	@echo "  $(shell tput bold)Build date:  $(BUILD_DATE)$(shell tput sgr0)"
 	@echo "  $(shell tput bold)Compiler:    $(CC)$(shell tput sgr0)"
 	@echo "  $(shell tput bold)CFLAGS:      $(CFLAGS)$(shell tput sgr0)"
@@ -243,9 +270,23 @@ docs:
 
 # Source files
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
-	@echo "$(shell tput bold)🔨 Compiling $<...$(shell tput sgr0)"
 	$(SILENT)mkdir -p $(dir $@)
-	$(SILENT)$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(SILENT)if [ -n "$(filter $<,$(CORE_SRC))" ]; then \
+		echo "$(shell tput bold)🔨 (core) Compiling $<...$(shell tput sgr0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	elif [ -n "$(filter $<,$(AI_SRC))" ]; then \
+		echo "$(shell tput bold)🔨 (ai) Compiling $<...$(shell tput sgr0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	elif [ -n "$(filter $<,$(CLI_SRC))" ]; then \
+		echo "$(shell tput bold)🔨 (cli) Compiling $<...$(shell tput sgr0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	elif [ -n "$(filter $<,$(GUI_SRC))" ]; then \
+		echo "$(shell tput bold)🔨 (gui) Compiling $<...$(shell tput sgr0)"; \
+		$(CC) $(CFLAGS) $(SDL2_CFLAGS) -MMD -MP -c $< -o $@; \
+	else \
+		echo "$(shell tput bold)🔨 Compiling $<...$(shell tput sgr0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	fi
 
 # Include generated dependencies
 -include $(OBJ_DIR)/*.d $(TEST_OBJ_DIR)/*.d
@@ -273,7 +314,7 @@ $(CLI_TARGET): $(CORE_OBJ) $(AI_OBJ) $(CLI_OBJ)
 
 $(GUI_TARGET): $(CORE_OBJ) $(AI_OBJ) $(GUI_OBJ)
 	@echo "$(shell tput bold)🔗 Linking GUI interface...$(shell tput sgr0)"
-	$(SILENT)$(CC) $(CFLAGS) -o $@ $^
+	$(SILENT)$(CC) $(CFLAGS) $(SDL2_LDFLAGS) -o $@ $^
 
 ######################################
 #              RUNNING               #
