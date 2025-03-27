@@ -21,13 +21,13 @@ build_linux:
     paths:
       - bin/
 
-build_windows:
-  stage: build
-  image: ubuntu:latest
-  before_script:
-    - apt-get update && apt-get install -y make mingw-w64
-  script:
-    - make CC=x86_64-w64-mingw32-gcc BUILD_TYPE=release
-  artifacts:
-    paths:
-      - bin/
+# build_windows:
+#   stage: build
+#   image: ubuntu:latest
+#   before_script:
+#     - apt-get update && apt-get install -y make mingw-w64
+#   script:
+#     - make CC=x86_64-w64-mingw32-gcc BUILD_TYPE=release
+#   artifacts:
+#     paths:
+#       - bin/

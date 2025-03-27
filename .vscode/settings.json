@@ -1,9 +1,12 @@
 {
     "files.associations": {
         "stdio.h": "c",
-        "strings.h": "c"
+        "strings.h": "c",
+        "random.h": "c",
+        "core.h": "c"
     },
     "conventionalCommits.scopes": [
-        "repo"
+        "repo",
+        "core"
     ]
 }
