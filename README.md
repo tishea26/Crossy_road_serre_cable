@@ -1,5 +1,7 @@
 # Crossy
 
+[![pipeline status](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/badges/main/pipeline.svg)](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/-/commits/main)
+
 > A simple but fun game inspired by Crossy Road. Brought to you by the *Serre-Câble* team.
 
 ## Table of Contents
