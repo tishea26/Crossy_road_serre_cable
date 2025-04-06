@@ -114,7 +114,18 @@ else
 endif
 
 # Version information from git (if available)
-GIT_VERSION := $(shell git describe --tags --always 2>/dev/null || echo "unknown")
+ifdef CI_COMMIT_SHORT_SHA
+    GIT_VERSION := $(CI_COMMIT_SHORT_SHA)
+# GitLab CI - full SHA that needs truncation
+else ifdef CI_COMMIT_SHA
+    GIT_VERSION := $(shell echo ${CI_COMMIT_SHA} | cut -c1-8)
+# GitHub Actions
+else ifdef GITHUB_SHA
+    GIT_VERSION := $(shell echo ${GITHUB_SHA} | cut -c1-8)
+else
+	GIT_VERSION := $(shell git describe --tags --always 2>/dev/null || echo "unknown")
+endif
+
 BUILD_DATE := $(shell date +"%Y-%m-%d")
 CFLAGS += -DVERSION=\"$(VERSION)-$(GIT_VERSION)\" -DBUILD_DATE=\"$(BUILD_DATE)\" -DPLATFORM=\"$(PLATFORM)\"
 
