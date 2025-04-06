@@ -106,11 +106,11 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
         return NULL; // TODO(anise): Handle
     }
 
-    int BATCH = crossy_randint(1, 3);
-    int i     = 0;
+    size_t BATCH = crossy_randint(1, 3);
+    size_t i     = 0;
     while (i < window) {
         const CrossyLine current_line = crossy_generate_line(line_size, .25);
-        for (int j = 0; j < BATCH && i < window; j++, i++) {
+        for (size_t j = 0; j < BATCH && i < window; j++, i++) {
             map->lines[i] = current_line;
         }
         BATCH = crossy_randint(1, 3);
