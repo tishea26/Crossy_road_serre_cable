@@ -6,7 +6,7 @@ test:
   stage: test
   image: ubuntu:latest
   before_script:
-    - apt-get update && apt-get install -y clang make
+    - apt-get update && apt-get install -y clang make libsdl2-dev libsdl2-2.0-0
   script:
     - make test CC=clang
 
