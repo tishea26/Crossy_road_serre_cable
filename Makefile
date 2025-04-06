@@ -93,12 +93,17 @@ endif
 # Detect platform
 UNAME := $(shell uname)
 ifeq ($(UNAME), Darwin)
-    PLATFORM = macos
+    PLATFORM ?= macos
 else ifeq ($(UNAME), Linux)
-    PLATFORM = linux
+    PLATFORM ?= linux
 else
-    PLATFORM = windows
+    PLATFORM ?= windows
+endif
+
+ifeq ($(PLATFORM), windows)
 	TARGET_EXTENSION = ".exe"
+else
+	TARGET_EXTENSION = ""
 endif
 
 # Version information from git (if available)
