@@ -250,11 +250,11 @@ lint/tests:
 .PHONY: format format/tests
 format:
 	@echo "$(shell tput bold)✨ Formatting the code...$(shell tput sgr0)"
-	$(SILENT)clang-format -i $(CORE_SRC) $(AI_SRC) $(CLI_SRC) $(GUI_SRC) $(CORE_DIR)/*.h $(AI_DIR)/*.h $(CLI_DIR)/*.h $(GUI_DIR)/*.h
+	$(SILENT)clang-format -i $(CORE_SRC) $(AI_SRC) $(CLI_SRC) $(GUI_SRC) $(CORE_DIR)/*.h $(AI_DIR)/*.h $(CLI_DIR)/*.h $(GUI_DIR)/*.h || true
 
 format/tests:
 	@echo "$(shell tput bold)🧪 Formatting the tests...$(shell tput sgr0)"
-	$(SILENT)clang-format -i $(TEST_CORE_SRC) $(TEST_AI_SRC) $(TEST_CLI_SRC) $(TEST_GUI_SRC) $(TEST_CORE_DIR)/*.h $(TEST_AI_DIR)/*.h $(TEST_CLI_DIR)/*.h $(TEST_GUI_DIR)/*.h
+	$(SILENT)clang-format -i $(TEST_CORE_SRC) $(TEST_AI_SRC) $(TEST_CLI_SRC) $(TEST_GUI_SRC) $(TEST_CORE_DIR)/*.h $(TEST_AI_DIR)/*.h $(TEST_CLI_DIR)/*.h $(TEST_GUI_DIR)/*.h || true
 
 # Documentation command
 .PHONY: docs
