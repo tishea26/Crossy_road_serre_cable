@@ -29,6 +29,20 @@ typedef enum CrossyDirection {
 } CrossyDirection;
 
 /**
+ * @brief The possible movement directions for the player
+ */
+typedef enum CrossyPlayerDirection {
+    /* Player moves up (forward) */
+    CROSSY_PLAYER_UP,
+    /* Player moves down (backward) */
+    CROSSY_PLAYER_DOWN,
+    /* Player moves left */
+    CROSSY_PLAYER_LEFT,
+    /* Player moves right */
+    CROSSY_PLAYER_RIGHT,
+} CrossyPlayerDirection;
+
+/**
  * @brief An obstacle type with its properties
  */
 typedef struct CrossyObstacle {
@@ -38,6 +52,9 @@ typedef struct CrossyObstacle {
     CrossyDirection direction;
     /* Moving speed of the obstacle */
     int speed;
+    /*.If the obstacle is safe, the whole line is an obstacle and stepping on
+     * the obstacle is fine */
+    bool safe;
 } CrossyObstacle;
 
 /**
@@ -46,6 +63,8 @@ typedef struct CrossyObstacle {
 typedef struct CrossyPlayer {
     /* The line the player is currently in */
     int current_line;
+    /* The position of the player in the current line */
+    int current_position;
     /* Total number of lines the player crossed */
     int score;
 } CrossyPlayer;
@@ -117,6 +136,30 @@ void crossy_move_obstacles(CrossyMap *map);
  */
 void crossy_slide_window(CrossyMap *map);
 
+/**
+ * @brief Create a new player at starting position
+ * @return New player instance
+ */
+CrossyPlayer *crossy_create_player(void);
+
+/**
+ * @brief Move the player in the specified direction
+ * @param map Pointer to the current map
+ * @param player Pointer to the player to move
+ * @param direction Direction to move the player
+ * @return true if movement successful, false if invalid or collision
+ */
+bool crossy_move_player(CrossyMap *map, CrossyPlayer *player,
+                        CrossyPlayerDirection direction);
+
+/**
+ * @brief Check if the player is colliding with an obstacle
+ * @param map Pointer to the current map
+ * @param player Pointer to the player to check
+ * @return `true` if game is over, `false` if safe
+ */
+bool crossy_colliding(CrossyMap *map, CrossyPlayer *player);
+
 typedef struct CrossyDirectionEnum {
     /* When the obstacle shouldn't move */
     CrossyDirection NO_MOVE;
@@ -126,6 +169,17 @@ typedef struct CrossyDirectionEnum {
     CrossyDirection RIGHT;
 } CrossyDirectionEnum;
 
+typedef struct CrossyPlayerDirectionEnum {
+    /* Player moves up (forward) */
+    CrossyPlayerDirection UP;
+    /* Player moves down (backward) */
+    CrossyPlayerDirection DOWN;
+    /* Player moves left */
+    CrossyPlayerDirection LEFT;
+    /* Player moves right */
+    CrossyPlayerDirection RIGHT;
+} CrossyPlayerDirectionEnum;
+
 // Create a module structure to export all functions, variables and types
 typedef struct CrossyModule {
     // Constants
@@ -134,11 +188,13 @@ typedef struct CrossyModule {
     /* Number of obstacles in the game */
     int NUMBER_OF_OBSTACLES;
     /* Predefined obstacles */
-    CrossyObstacle OBSTACLES[CROSSY_NUMBER_OF_OBSTACLES];
+    const CrossyObstacle OBSTACLES[CROSSY_NUMBER_OF_OBSTACLES];
 
     // Enums
-    /* The direction enum */
+    /* The direction enum for obstacles */
     CrossyDirectionEnum Direction;
+    /* The direction enum for player */
+    CrossyPlayerDirectionEnum PlayerDirection;
 
     // Functions
     /**
@@ -186,6 +242,31 @@ typedef struct CrossyModule {
      *
      */
     void (*slide_window)(CrossyMap *map);
+
+    /**
+     * @brief Create a new player at starting position
+     * @return New player instance
+     */
+    CrossyPlayer *(*create_player)(void);
+
+    /**
+     * @brief Move the player in the specified direction
+     * @param map Pointer to the current map
+     * @param player Pointer to the player to move
+     * @param direction Direction to move the player
+     * @return true if movement successful, false if invalid or collision
+     */
+    bool (*move_player)(CrossyMap *map, CrossyPlayer *player,
+                        CrossyPlayerDirection direction);
+
+    /**
+     * @brief Check if the player is colliding with an obstacle
+     * @param map Pointer to the current map
+     * @param player Pointer to the player to check
+     * @return `true` if game is over, `false` if safe
+     */
+    bool (*colliding)(CrossyMap *map, CrossyPlayer *player);
+
 } CrossyModule;
 
 /* Core implementation of the game logic */
