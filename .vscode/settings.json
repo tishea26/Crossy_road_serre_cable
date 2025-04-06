@@ -3,7 +3,8 @@
         "stdio.h": "c",
         "strings.h": "c",
         "random.h": "c",
-        "core.h": "c"
+        "core.h": "c",
+        "obstacle.h": "c"
     },
     "conventionalCommits.scopes": [
         "repo",
