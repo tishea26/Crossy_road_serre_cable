@@ -1,0 +1,66 @@
+/**
+ * @file map.h
+ * @brief Header file for the Crossy game map
+ * @details This file contains the definitions and functions related to
+ *         the game map in the Crossy game.
+ * @author Anise
+ * @version 1.0
+ */
+
+#ifndef CROSSY_CORE_MAP_H
+#define CROSSY_CORE_MAP_H
+
+#include <stddef.h>
+
+#include "obstacle.h"
+
+/**
+ * @brief A single line in the game map
+ */
+typedef struct CrossyLine {
+    /* The type of obstacles to find in the line */
+    CrossyObstacleType type;
+    /* If an obstacle is currently at the given index */
+    bool *current_state;
+} CrossyLine;
+
+/**
+ * @brief A game map
+ */
+typedef struct CrossyMap {
+    /* Size of the last batch created */
+    size_t current_batch;
+    /* Size of the sliding window */
+    size_t window;
+    /* Line size */
+    size_t line_size;
+    /* The actual lines data */
+    CrossyLine *lines;
+} CrossyMap;
+
+/**
+ * @brief Create a map with the specified window size
+ * @param window Size of the sliding window
+ * @return Newly created Map
+ */
+CrossyMap *crossy_create_map(size_t window, size_t line_size);
+
+/**
+ * @brief Free all resources associated with the map
+ * @param map Pointer to the Map to destroy
+ */
+void crossy_destroy_map(CrossyMap *map);
+
+/**
+ * @brief Move all obstacles in the map
+ * @param map Pointer to the Map to update
+ */
+void crossy_move_obstacles(CrossyMap *map);
+
+/**
+ * @brief Slide the window up, generating new lines as needed
+ * @param map Pointer to the Map to update
+ */
+void crossy_slide_window(CrossyMap *map);
+
+#endif // CROSSY_CORE_MAP_H
