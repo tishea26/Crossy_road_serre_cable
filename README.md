@@ -32,7 +32,13 @@
    git clone https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29.git
    ```
 
-2. Build the project
+2. Update the submodules
+
+   ```sh
+   git submodule update --remote --merge
+   ```
+
+3. Build the project
 
     ```sh
     make

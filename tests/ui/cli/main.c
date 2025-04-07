@@ -1,6 +1,3 @@
-#include <stdio.h>
+#include "snow/snow.h"
 
-int main(int argc, char const *argv[]) {
-    printf("Testing the CLI...\n");
-    return 0;
-}
+snow_main();
