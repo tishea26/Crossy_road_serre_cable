@@ -55,6 +55,12 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             break;
         }
         default:
+            obstacle.type      = CROSSY_STONE;
+            obstacle.direction = CROSSY_NO_MOVE;
+            obstacle.speed     = 0;
+            obstacle.inverted  = false;
+            obstacle.blocking  = true;
+            // Handle invalid type by returning a default obstacle
             break;
     }
     return obstacle;
