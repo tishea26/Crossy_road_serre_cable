@@ -2,6 +2,8 @@
 #include <stdlib.h>
 
 #include "map.h"
+#include "obstacle.h"
+#include "player.h"
 #include "utils/random.h"
 
 /**
@@ -40,12 +42,16 @@ static void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
 /**
  * @brief Move obstacles in a single line according to their direction and speed
  * @param line Pointer to the Line to update
+ * @return `true` if the player is out of the map, `false` otherwise
+ * @note The `player` parameter should only be set different to NULL if the
+ * player is on the given line
  */
-static void crossy_move_obstacles_in_line(CrossyLine line, size_t size,
+static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
+                                          size_t size,
                                           double obstacle_probability) {
-    CrossyObstacle obstacle  = crossy_type_to_obstacle(line.type);
-    double         threshold = obstacle_probability * 100;
-
+    CrossyObstacle obstacle          = crossy_type_to_obstacle(line.type);
+    double         threshold         = obstacle_probability * 100;
+    bool           player_out_of_map = false;
     // The direction changes the way we scan the obstacles
     // to avoid overwriting them
     switch (obstacle.direction) {
@@ -55,6 +61,14 @@ static void crossy_move_obstacles_in_line(CrossyLine line, size_t size,
                     line.current_state[i] = false;
                     if (i - obstacle.speed >= 0) {
                         line.current_state[i - obstacle.speed] = true;
+                        if (player != NULL && player->current_position == i) {
+                            // If the player is on the line, we need to move it
+                            player->current_position = i - obstacle.speed;
+                        }
+                    } else {
+                        // If the player is on the line, we need to move it
+                        player_out_of_map =
+                            (player != NULL && player->current_position == i);
                     }
                 }
             }
@@ -71,6 +85,14 @@ static void crossy_move_obstacles_in_line(CrossyLine line, size_t size,
                     line.current_state[i] = false;
                     if (i + obstacle.speed < size) {
                         line.current_state[i + obstacle.speed] = true;
+                        if (player != NULL && player->current_position == i) {
+                            // If the player is on the line, we need to move it
+                            player->current_position = i + obstacle.speed;
+                        }
+                    } else {
+                        // If the player is on the line, we need to move it
+                        player_out_of_map =
+                            (player != NULL && player->current_position == i);
                     }
                 }
             }
@@ -84,6 +106,7 @@ static void crossy_move_obstacles_in_line(CrossyLine line, size_t size,
         default:
             break;
     }
+    return player_out_of_map;
 }
 
 /**
@@ -132,9 +155,16 @@ void crossy_destroy_map(CrossyMap *map) {
     free(map);
 }
 
-void crossy_move_obstacles(CrossyMap *map) {
+void crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
+    if (map == NULL || player == NULL) {
+        return;
+    }
+    unsigned int current_line = player != NULL ? player->current_line : -1;
+    // If the player is on an inverted obstacle, we need to move the player
+    // alongside the obstacle
     for (size_t i = 0; i < map->window; i++) {
-        crossy_move_obstacles_in_line(map->lines[i], map->line_size, .2);
+        crossy_move_obstacles_in_line(current_line == i ? player : NULL,
+                                      map->lines[i], map->line_size, .2);
     }
 }
 

@@ -18,35 +18,40 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.type      = CROSSY_STONE;
             obstacle.direction = CROSSY_NO_MOVE;
             obstacle.speed     = 0;
-            obstacle.safe      = false;
+            obstacle.inverted  = false;
+            obstacle.blocking  = true;
             break;
         }
         case CROSSY_CAR: {
             obstacle.type      = CROSSY_CAR;
             obstacle.direction = CROSSY_MOVE_LEFT;
             obstacle.speed     = 3;
-            obstacle.safe      = false;
+            obstacle.inverted  = false;
+            obstacle.blocking  = false;
             break;
         }
         case CROSSY_TRUCK: {
             obstacle.type      = CROSSY_TRUCK;
             obstacle.direction = CROSSY_MOVE_LEFT;
             obstacle.speed     = 2;
-            obstacle.safe      = false;
+            obstacle.inverted  = false;
+            obstacle.blocking  = false;
             break;
         }
         case CROSSY_LOG: {
             obstacle.type      = CROSSY_LOG;
             obstacle.direction = CROSSY_MOVE_RIGHT;
             obstacle.speed     = 2;
-            obstacle.safe      = true;
+            obstacle.inverted  = true;
+            obstacle.blocking  = false;
             break;
         }
         case CROSSY_TURTLE: {
             obstacle.type      = CROSSY_TURTLE;
             obstacle.direction = CROSSY_MOVE_RIGHT;
             obstacle.speed     = 1;
-            obstacle.safe      = true;
+            obstacle.inverted  = true;
+            obstacle.blocking  = false;
             break;
         }
         default:
