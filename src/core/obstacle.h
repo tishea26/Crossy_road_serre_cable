@@ -44,9 +44,16 @@ typedef struct CrossyObstacle {
     CrossyObstacleMovement direction;
     /* Moving speed of the obstacle */
     size_t speed;
-    /* If the obstacle is safe, the whole line is an obstacle and stepping on
-     * the obstacle is fine */
-    bool safe;
+    /* If inverted, the collision effect of the obstacle is inverted and instead
+     * the player needs to be on top of the obstacle for the collision effect
+     * not to fail. */
+    bool inverted;
+    /* If the obstacle is blocking, the player can't even move on top of the
+     * obstacle. This for example is useful with stones: A player would be able
+     * to move on a car but at the collision test would fail while the player
+     * can't even go on top of the stone so the collision test would not fail.
+     */
+    bool blocking;
 } CrossyObstacle;
 
 /**
