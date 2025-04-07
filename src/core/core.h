@@ -81,13 +81,13 @@ typedef struct CrossyModule {
      * @brief Return a random obstacle type from the predefined obstacles
      * @return Randomly selected CrossyObstacle
      */
-    CrossyObstacleType (*get_random_obstacle)(void);
+    CrossyObstacleType (*random_obstacle_type)(void);
     /**
      * @brief Get the obstacle type with its properties
      * @param type The type of obstacle to get
      * @return The CrossyObstacle with its properties
      */
-    CrossyObstacle (*get_obstacle)(CrossyObstacleType type);
+    CrossyObstacle (*type_to_obstacle)(CrossyObstacleType type);
 
     /* PLAYER FUNCTIONS */
     /**
