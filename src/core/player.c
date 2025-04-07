@@ -21,9 +21,20 @@ void crossy_destroy_player(CrossyPlayer *player) {
     free(player);
 }
 
+CrossyPlayer crossy_copy_player(CrossyPlayer *player) {
+    CrossyPlayer copy;
+    if (player == NULL) {
+        return copy;
+    }
+    copy.current_line     = player->current_line;
+    copy.current_position = player->current_position;
+    copy.score            = player->score;
+    return copy;
+}
+
 void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
                         CrossyPlayerDirection direction) {
-    if (player == NULL || map == NULL) {
+    if (player == NULL || map == NULL || direction == CROSSY_PLAYER_NO_MOVE) {
         return;
     }
 

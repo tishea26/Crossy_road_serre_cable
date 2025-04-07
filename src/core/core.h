@@ -31,6 +31,8 @@ typedef struct CrossyPlayerDirectionEnum {
     CrossyPlayerDirection LEFT;
     /* Player moves right */
     CrossyPlayerDirection RIGHT;
+    /* Player doesn't move */
+    CrossyPlayerDirection NO_MOVE;
 } CrossyPlayerDirectionEnum;
 
 /**
