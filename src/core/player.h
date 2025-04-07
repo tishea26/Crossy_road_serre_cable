@@ -24,6 +24,8 @@ typedef enum CrossyPlayerDirection {
     CROSSY_PLAYER_LEFT,
     /* Player moves right */
     CROSSY_PLAYER_RIGHT,
+    /* Player doesn't move */
+    CROSSY_PLAYER_NO_MOVE,
 } CrossyPlayerDirection;
 
 /**
