@@ -155,17 +155,21 @@ void crossy_destroy_map(CrossyMap *map) {
     free(map);
 }
 
-void crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
+bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
     if (map == NULL || player == NULL) {
-        return;
+        return false;
     }
-    unsigned int current_line = player != NULL ? player->current_line : -1;
+    unsigned int current_line      = player != NULL ? player->current_line : -1;
+    bool         player_out_of_map = false;
     // If the player is on an inverted obstacle, we need to move the player
     // alongside the obstacle
     for (size_t i = 0; i < map->window; i++) {
-        crossy_move_obstacles_in_line(current_line == i ? player : NULL,
-                                      map->lines[i], map->line_size, .2);
+        player_out_of_map =
+            player_out_of_map ||
+            crossy_move_obstacles_in_line(current_line == i ? player : NULL,
+                                          map->lines[i], map->line_size, .2);
     }
+    return player_out_of_map;
 }
 
 void crossy_slide_window(CrossyMap *map) {
