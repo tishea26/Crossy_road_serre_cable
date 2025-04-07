@@ -130,7 +130,7 @@ BUILD_DATE := $(shell date +"%Y-%m-%d")
 CFLAGS += -DVERSION=\"$(VERSION)-$(GIT_VERSION)\" -DBUILD_DATE=\"$(BUILD_DATE)\" -DPLATFORM=\"$(PLATFORM)\"
 
 # Add TESTING flag to test objects
-TEST_CFLAGS = $(CFLAGS) -DTESTING -Itests/snow -DSNOW_ENABLED -std=c2x
+TEST_CFLAGS = $(CFLAGS) -DTESTING -Itests/snow/ -DSNOW_ENABLED -std=c2x
 
 # Source files
 CORE_SRC = $(wildcard $(CORE_DIR)/*.c) $(wildcard $(CORE_DIR)/**/*.c)
