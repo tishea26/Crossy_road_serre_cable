@@ -14,6 +14,9 @@
 
 #include "obstacle.h"
 
+// Forward declaration of CrossyPlayer
+typedef struct CrossyPlayer CrossyPlayer;
+
 /**
  * @brief A single line in the game map
  */
@@ -54,8 +57,10 @@ void crossy_destroy_map(CrossyMap *map);
 /**
  * @brief Move all obstacles in the map
  * @param map Pointer to the Map to update
+ * @param player Pointer to the Player to update (can be NULL if not needed)
+ * @note The player is only updated if the player is on an obstacle which moves
  */
-void crossy_move_obstacles(CrossyMap *map);
+void crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player);
 
 /**
  * @brief Slide the window up, generating new lines as needed

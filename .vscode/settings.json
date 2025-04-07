@@ -4,7 +4,8 @@
         "strings.h": "c",
         "random.h": "c",
         "core.h": "c",
-        "obstacle.h": "c"
+        "obstacle.h": "c",
+        "player.h": "c"
     },
     "conventionalCommits.scopes": [
         "repo",

@@ -67,14 +67,15 @@ typedef struct CrossyModule {
     void (*destroy_map)(CrossyMap *map);
     /**
      * @brief Move all obstacles in the map
-     * @param map Pointer to the CrossyMap to update
-     *
+     * @param map Pointer to the Map to update
+     * @param player Pointer to the Player to update (can be NULL if not needed)
+     * @note The player is only updated if the player is on an obstacle which
+     * moves
      */
-    void (*move_obstacles)(CrossyMap *map);
+    void (*move_obstacles)(CrossyMap *map, CrossyPlayer *player);
     /**
      * @brief Slide the window up, generating new lines as needed
      * @param map Pointer to the CrossyMap to update
-     *
      */
     void (*slide_window)(CrossyMap *map);
 

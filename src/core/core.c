@@ -25,10 +25,10 @@ const CrossyModule Crossy = {
         },
     .PlayerDirection =
         {
-            .UP    = CROSSY_PLAYER_UP,
-            .DOWN  = CROSSY_PLAYER_DOWN,
-            .LEFT  = CROSSY_PLAYER_LEFT,
-            .RIGHT = CROSSY_PLAYER_RIGHT,
+            .UP      = CROSSY_PLAYER_UP,
+            .DOWN    = CROSSY_PLAYER_DOWN,
+            .LEFT    = CROSSY_PLAYER_LEFT,
+            .RIGHT   = CROSSY_PLAYER_RIGHT,
             .NO_MOVE = CROSSY_PLAYER_NO_MOVE,
         },
 
