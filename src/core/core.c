@@ -36,8 +36,8 @@ const CrossyModule Crossy = {
     .move_obstacles = crossy_move_obstacles,
     .slide_window   = crossy_slide_window,
 
-    .get_random_obstacle = crossy_get_random_obstacle,
-    .get_obstacle        = crossy_get_obstacle,
+    .random_obstacle_type = crossy_random_obstacle_type,
+    .type_to_obstacle     = crossy_type_to_obstacle,
 
     .create_player  = crossy_create_player,
     .destroy_player = crossy_destroy_player,

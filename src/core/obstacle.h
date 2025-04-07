@@ -59,13 +59,13 @@ extern const CrossyObstacleType
  * @brief Return a random obstacle type from the predefined obstacles
  * @return Randomly selected Obstacle
  */
-CrossyObstacleType crossy_get_random_obstacle(void);
+CrossyObstacleType crossy_random_obstacle_type(void);
 
 /**
  * @brief Get the obstacle type with its properties
  * @param type The type of obstacle to get
  * @return The obstacle with its properties
  */
-CrossyObstacle crossy_get_obstacle(CrossyObstacleType type);
+CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type);
 
 #endif // CROSSY_CORE_OBSTACLE_H

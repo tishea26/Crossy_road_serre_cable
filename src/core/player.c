@@ -78,7 +78,7 @@ bool crossy_colliding(CrossyMap *map, CrossyPlayer *player) {
     // Check if player is on an obstacle
     CrossyLine current_line = map->lines[player->current_line];
     bool on_obstacle     = current_line.current_state[player->current_position];
-    bool obstacle_safety = crossy_get_obstacle(current_line.type).safe;
+    bool obstacle_safety = crossy_type_to_obstacle(current_line.type).safe;
 
     // XOR
     return (on_obstacle || obstacle_safety) &&

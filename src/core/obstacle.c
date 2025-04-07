@@ -6,12 +6,12 @@
 const CrossyObstacleType CROSSY_OBSTACLE_TYPES[CROSSY_NUMBER_OF_OBSTACLES] = {
     CROSSY_STONE, CROSSY_CAR, CROSSY_TRUCK, CROSSY_LOG, CROSSY_TURTLE};
 
-CrossyObstacleType crossy_get_random_obstacle(void) {
+CrossyObstacleType crossy_random_obstacle_type(void) {
     return CROSSY_OBSTACLE_TYPES[crossy_randint(0, CROSSY_NUMBER_OF_OBSTACLES -
                                                        1)];
 }
 
-CrossyObstacle crossy_get_obstacle(CrossyObstacleType type) {
+CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
     CrossyObstacle obstacle;
     switch (type) {
         case CROSSY_STONE: {
