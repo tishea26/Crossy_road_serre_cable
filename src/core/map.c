@@ -15,7 +15,7 @@
 static CrossyLine crossy_generate_line(size_t size,
                                        double obstacle_probability) {
 
-    CrossyLine line = {.type          = crossy_get_random_obstacle(),
+    CrossyLine line = {.type          = crossy_random_obstacle_type(),
                        .current_state = malloc(sizeof(bool) * size)};
 
     if (!line.current_state) {
@@ -43,7 +43,7 @@ static void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
  */
 static void crossy_move_obstacles_in_line(CrossyLine line, size_t size,
                                           double obstacle_probability) {
-    CrossyObstacle obstacle  = crossy_get_obstacle(line.type);
+    CrossyObstacle obstacle  = crossy_type_to_obstacle(line.type);
     double         threshold = obstacle_probability * 100;
 
     // The direction changes the way we scan the obstacles
