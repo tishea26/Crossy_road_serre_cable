@@ -10,6 +10,7 @@
 #ifndef CROSSY_CORE_OBSTACLE_H
 #define CROSSY_CORE_OBSTACLE_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 /* Number of obstacles in the game */
