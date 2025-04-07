@@ -89,14 +89,14 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
                     line.current_state[i] = false;
                     if (i + obstacle.speed < size) {
                         line.current_state[i + obstacle.speed] = true;
-                        if (player != NULL && player->current_position == i) {
+                        if (player != NULL && player->current_position == (unsigned int)i) {
                             // If the player is on the line, we need to move it
                             player->current_position = i + obstacle.speed;
                         }
                     } else {
                         // If the player is on the line, we need to move it
                         player_out_of_map =
-                            (player != NULL && player->current_position == i);
+                            (player != NULL && player->current_position == (unsigned int)i);
                     }
                 }
             }
