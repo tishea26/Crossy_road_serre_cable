@@ -61,7 +61,7 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
             for (size_t i = 0; i < size; i++) {
                 if (line.current_state[i]) {
                     line.current_state[i] = false;
-                    if (i - obstacle.speed >= 0) {
+                    if (i >= obstacle.speed) {
                         line.current_state[i - obstacle.speed] = true;
                         if (player != NULL && player->current_position == i) {
                             // If the player is on the line, we need to move it
