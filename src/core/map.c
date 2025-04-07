@@ -216,32 +216,42 @@ void crossy_slide_window(CrossyMap *map) {
     // Generating a new batch
     map->current_batch = crossy_randint(1, 3);
 
+    // Generating new lines
+    size_t batch_size = crossy_randint(1, 3);
+    batch_size        = (map->window < batch_size) ? map->window : batch_size;
+
     // Freeing the lines
-    for (size_t i = 0; i < map->current_batch; i++) {
+    for (size_t i = 0; i < batch_size; i++) {
         crossy_destroy_line(map->lines[i]);
     }
 
     // Moving the lines down
-    for (size_t i = 0; i < map->window - map->current_batch; i++) {
-        map->lines[i] = map->lines[i + map->current_batch];
+    for (size_t i = 0; i < map->window - batch_size; i++) {
+        map->lines[i] = map->lines[i + batch_size];
     }
-
-    // Generating new lines
-    size_t batch_size = crossy_randint(1, 3);
 
     // The line for this batch
     CrossyLine current_line = crossy_generate_line(map->line_size, .25);
 
     // For each line in the batch, create a deep copy
     for (size_t j = 0; j < batch_size; j++) {
-        CrossyLine current = map->lines[map->window - map->current_batch + j];
-        current.type       = current_line.type;
-        current.current_state = malloc(sizeof(bool) * map->line_size);
+        size_t index = map->window - batch_size + j;
 
-        if (!current.current_state) {
+        // Make sure index is within bounds
+        if (index >= map->window) {
+            // (should not happen, but just in case)
+            break;
+        }
+
+        map->lines[index].type          = current_line.type;
+        map->lines[index].current_state = malloc(sizeof(bool) * map->line_size);
+
+        if (!map->lines[index].current_state) {
             // Clean up previously allocated memory
-            for (size_t k = 0; k <= map->window; k++) {
-                crossy_destroy_line(map->lines[k]);
+            for (size_t k = 0; k < map->window; k++) {
+                if (k != index) { // Don't free the same memory twice
+                    crossy_destroy_line(map->lines[k]);
+                }
             }
             free(map->lines);
             free(map);
@@ -251,7 +261,7 @@ void crossy_slide_window(CrossyMap *map) {
 
         // Copy the current state
         for (size_t k = 0; k < map->line_size; k++) {
-            current.current_state[k] = current_line.current_state[k];
+            map->lines[index].current_state[k] = current_line.current_state[k];
         }
     }
 
