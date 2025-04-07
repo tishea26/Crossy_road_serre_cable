@@ -24,11 +24,14 @@ void crossy_destroy_player(CrossyPlayer *player) {
 CrossyPlayer crossy_copy_player(CrossyPlayer *player) {
     CrossyPlayer copy;
     if (player == NULL) {
-        return copy;
+        copy.current_line     = 0;
+        copy.current_position = 0;
+        copy.score            = 0;
+    } else {
+        copy.current_line     = player->current_line;
+        copy.current_position = player->current_position;
+        copy.score            = player->score;
     }
-    copy.current_line     = player->current_line;
-    copy.current_position = player->current_position;
-    copy.score            = player->score;
     return copy;
 }
 
