@@ -25,10 +25,11 @@ const CrossyModule Crossy = {
         },
     .PlayerDirection =
         {
-            .UP    = CROSSY_PLAYER_UP,
-            .DOWN  = CROSSY_PLAYER_DOWN,
-            .LEFT  = CROSSY_PLAYER_LEFT,
-            .RIGHT = CROSSY_PLAYER_RIGHT,
+            .UP      = CROSSY_PLAYER_UP,
+            .DOWN    = CROSSY_PLAYER_DOWN,
+            .LEFT    = CROSSY_PLAYER_LEFT,
+            .RIGHT   = CROSSY_PLAYER_RIGHT,
+            .NO_MOVE = CROSSY_PLAYER_NO_MOVE,
         },
 
     .create_map     = crossy_create_map,
@@ -36,8 +37,8 @@ const CrossyModule Crossy = {
     .move_obstacles = crossy_move_obstacles,
     .slide_window   = crossy_slide_window,
 
-    .get_random_obstacle = crossy_get_random_obstacle,
-    .get_obstacle        = crossy_get_obstacle,
+    .random_obstacle_type = crossy_random_obstacle_type,
+    .type_to_obstacle     = crossy_type_to_obstacle,
 
     .create_player  = crossy_create_player,
     .destroy_player = crossy_destroy_player,

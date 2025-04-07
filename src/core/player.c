@@ -21,9 +21,23 @@ void crossy_destroy_player(CrossyPlayer *player) {
     free(player);
 }
 
+CrossyPlayer crossy_copy_player(CrossyPlayer *player) {
+    CrossyPlayer copy;
+    if (player == NULL) {
+        copy.current_line     = 0;
+        copy.current_position = 0;
+        copy.score            = 0;
+    } else {
+        copy.current_line     = player->current_line;
+        copy.current_position = player->current_position;
+        copy.score            = player->score;
+    }
+    return copy;
+}
+
 void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
                         CrossyPlayerDirection direction) {
-    if (player == NULL || map == NULL) {
+    if (player == NULL || map == NULL || direction == CROSSY_PLAYER_NO_MOVE) {
         return;
     }
 
@@ -60,6 +74,15 @@ void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
             return;
     }
 
+    CrossyLine current_line = map->lines[player->current_line];
+    bool on_obstacle = current_line.current_state[player->current_position];
+
+    if (crossy_type_to_obstacle(current_line.type).blocking && on_obstacle) {
+        // If the player is on an obstacle and the obstacle is blocking, don't
+        // move
+        return;
+    }
+
     // Update player position
     player->current_line     = new_line;
     player->current_position = new_position;
@@ -78,7 +101,7 @@ bool crossy_colliding(CrossyMap *map, CrossyPlayer *player) {
     // Check if player is on an obstacle
     CrossyLine current_line = map->lines[player->current_line];
     bool on_obstacle     = current_line.current_state[player->current_position];
-    bool obstacle_safety = crossy_get_obstacle(current_line.type).safe;
+    bool obstacle_safety = crossy_type_to_obstacle(current_line.type).inverted;
 
     // XOR
     return (on_obstacle || obstacle_safety) &&
