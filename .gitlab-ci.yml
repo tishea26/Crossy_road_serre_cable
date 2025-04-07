@@ -6,6 +6,7 @@ test:
   stage: test
   image: ubuntu:latest
   before_script:
+    - git submodule update --init --recursive
     - apt-get update && apt-get install -y clang make libsdl2-dev libsdl2-2.0-0
   script:
     - make test CC=clang

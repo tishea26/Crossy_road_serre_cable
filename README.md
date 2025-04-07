@@ -35,7 +35,7 @@
 2. Update the submodules
 
    ```sh
-   git submodule update --remote --merge
+   git submodule update --init --recursive
    ```
 
 3. Build the project
@@ -79,8 +79,9 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Acknowledgements
 
-- [Crossy Road](https://www.crossyroad.com/)
-- [SDL2](https://www.libsdl.org/)
+- [Crossy Road](https://www.crossyroad.com/) — The original game
+- [SDL2](https://www.libsdl.org/) — The library used for graphics and input
+- [snow](https://github.com/mortie/snow) — The testing library
 
 ## Disclaimer
 
