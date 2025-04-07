@@ -71,8 +71,9 @@ typedef struct CrossyModule {
      * @param player Pointer to the Player to update (can be NULL if not needed)
      * @note The player is only updated if the player is on an obstacle which
      * moves
+     * @return `true` if the player is out of the map, `false` otherwise
      */
-    void (*move_obstacles)(CrossyMap *map, CrossyPlayer *player);
+    bool (*move_obstacles)(CrossyMap *map, CrossyPlayer *player);
     /**
      * @brief Slide the window up, generating new lines as needed
      * @param map Pointer to the CrossyMap to update

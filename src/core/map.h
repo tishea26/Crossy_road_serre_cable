@@ -59,8 +59,9 @@ void crossy_destroy_map(CrossyMap *map);
  * @param map Pointer to the Map to update
  * @param player Pointer to the Player to update (can be NULL if not needed)
  * @note The player is only updated if the player is on an obstacle which moves
+ * @return `true` if the player is out of the map, `false` otherwise
  */
-void crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player);
+bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player);
 
 /**
  * @brief Slide the window up, generating new lines as needed
