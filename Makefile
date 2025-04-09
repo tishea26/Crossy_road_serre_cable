@@ -80,6 +80,8 @@ $(error "SDL2 not found. Please install it or provide the `SDL2_LDFLAGS` manuall
 endif
 endif
 
+SDL2_LDFLAGS += -lSDL2_image
+
 
 ######################################
 #               CHECKS               #
