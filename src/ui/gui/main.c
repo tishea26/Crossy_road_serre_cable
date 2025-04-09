@@ -1,7 +1,12 @@
 #include <stdio.h>
 
+#if SDL_ROOT_IS_INCLUDED
 #include <SDL.h>
 #include <SDL_image.h>
+#else
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#endif
 
 // Windows dimension constants
 const int WIDTH  = 640;

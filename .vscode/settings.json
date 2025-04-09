@@ -5,7 +5,8 @@
         "random.h": "c",
         "core.h": "c",
         "obstacle.h": "c",
-        "player.h": "c"
+        "player.h": "c",
+        "sdl_image.h": "c"
     },
     "conventionalCommits.scopes": [
         "repo",

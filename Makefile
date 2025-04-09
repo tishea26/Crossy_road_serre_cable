@@ -70,6 +70,10 @@ $(error "SDL2 not found. Please install it or provide the `SDL2_CFLAGS` flag man
 endif
 endif
 
+ifdef SDL_ROOT_IS_INCLUDED
+SDL2_CFLAGS += -DSDL_ROOT_IS_INCLUDED
+endif
+
 ifndef SDL2_LDFLAGS
 ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
 SDL2_LDFLAGS = $(shell sdl2-config --libs)
