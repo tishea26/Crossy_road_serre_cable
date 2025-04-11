@@ -238,7 +238,7 @@ CrossyMap *crossy_copy_map(CrossyMap *map) {
 }
 
 bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
-    if (map == NULL || player == NULL) {
+    if (map == NULL) {
         return false;
     }
     unsigned int current_line =
