@@ -60,6 +60,14 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size);
 void crossy_destroy_map(CrossyMap *map);
 
 /**
+ * @brief Copy the map
+ * @param map The map to copy
+ * @return A copy of the map
+ * @note The caller is responsible for freeing the returned map
+ */
+CrossyMap *crossy_copy_map(CrossyMap *map);
+
+/**
  * @brief Move all obstacles in the map
  * @param map Pointer to the Map to update
  * @param player Pointer to the Player to update (can be NULL if not needed)
