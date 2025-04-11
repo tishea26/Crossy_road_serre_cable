@@ -42,8 +42,27 @@ static CrossyLine crossy_generate_line(size_t size,
 static void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
 
 /**
+ * @brief Copy the line
+ * @param line The line to copy
+ * @return A copy of the line
+ * @note The caller is responsible for freeing the returned line
+ */
+static CrossyLine crossy_copy_line(size_t size, CrossyLine line) {
+    CrossyLine copy    = {.type = line.type, .current_state = NULL};
+    copy.current_state = malloc(sizeof(bool) * size);
+    if (!copy.current_state) {
+        // TODO(anise): Handle memory allocation failure
+        exit(EXIT_FAILURE);
+    }
+    for (size_t i = 0; i < size; i++) {
+        copy.current_state[i] = line.current_state[i];
+    }
+    return copy;
+}
+
+/**
  * @brief Move obstacles in a single line according to their direction and speed
- * @param line Pointer to the Line to update
+ * @param line The line to update
  * @return `true` if the player is out of the map, `false` otherwise
  * @note The `player` parameter should only be set different to NULL if the
  * player is on the given line
@@ -189,6 +208,33 @@ void crossy_destroy_map(CrossyMap *map) {
 
     free(map->lines);
     free(map);
+}
+
+CrossyMap *crossy_copy_map(CrossyMap *map) {
+    if (map == NULL) {
+        return NULL;
+    }
+
+    CrossyMap *copy = malloc(sizeof(CrossyMap));
+    if (copy == NULL) {
+        return NULL; // TODO(anise): Handle
+    }
+
+    copy->window          = map->window;
+    copy->remaining_lines = map->remaining_lines;
+    copy->line_size       = map->line_size;
+    copy->lines           = malloc(map->window * sizeof(CrossyLine));
+
+    if (!copy->lines) {
+        free(copy);
+        return NULL; // TODO(anise): Handle
+    }
+
+    for (size_t i = 0; i < map->window; i++) {
+        copy->lines[i] = crossy_copy_line(map->line_size, map->lines[i]);
+    }
+
+    return copy;
 }
 
 bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {

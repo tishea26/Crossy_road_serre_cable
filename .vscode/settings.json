@@ -6,7 +6,8 @@
         "core.h": "c",
         "obstacle.h": "c",
         "player.h": "c",
-        "map.h": "c"
+        "map.h": "c",
+        "stack.h": "c"
     },
     "conventionalCommits.scopes": [
         "repo",
