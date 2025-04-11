@@ -10,6 +10,11 @@
 #ifndef CROSSY_CORE_MAP_H
 #define CROSSY_CORE_MAP_H
 
+// The maximum batch size for the map
+// This is the maximum number of lines that can be generated in a single batch
+// of obstacles
+#define CROSSY_MAX_BATCH_SIZE 3
+
 #include <stddef.h>
 
 #include "obstacle.h"
@@ -31,8 +36,8 @@ typedef struct CrossyLine {
  * @brief A game map
  */
 typedef struct CrossyMap {
-    /* Size of the last batch created */
-    size_t current_batch;
+    /* Number of remaining lines before creating another batch of obstacles */
+    size_t remaining_lines;
     /* Size of the sliding window */
     size_t window;
     /* Line size */
