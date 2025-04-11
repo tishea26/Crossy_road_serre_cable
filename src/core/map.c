@@ -125,10 +125,10 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
         return NULL; // TODO(anise): Handle
     }
 
-    map->window        = window;
-    map->current_batch = crossy_randint(1, 3);
-    map->line_size     = line_size;
-    map->lines         = malloc(window * sizeof(CrossyLine));
+    map->window          = window;
+    map->remaining_lines = 0;
+    map->line_size       = line_size;
+    map->lines           = malloc(window * sizeof(CrossyLine));
 
     if (!map->lines) {
         free(map);
@@ -138,7 +138,7 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
     size_t i = 0;
     while (i < window) {
         // Batch size for this iteration
-        size_t batch_size = crossy_randint(1, 3);
+        size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
         batch_size = (i + batch_size > window) ? (window - i) : batch_size;
 
         // The line for this batch
@@ -171,6 +171,8 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
 
         // Move to the next batch
         i += batch_size;
+        // Keeping the last batch size as remaining lines before the next batch
+        map->remaining_lines = batch_size;
     }
 
     return map;
@@ -209,16 +211,20 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
 
 void crossy_slide_window(CrossyMap *map) {
     // Decreasing the current batch
-    map->current_batch--;
+    map->remaining_lines--;
     // If the current batch is not empty, we do nothing
-    if (map->current_batch > 0)
+    if (map->remaining_lines > 0)
         return;
-    // Generating a new batch
-    map->current_batch = crossy_randint(1, 3);
 
     // Generating new lines
-    size_t batch_size = crossy_randint(1, 3);
+    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
     batch_size        = (map->window < batch_size) ? map->window : batch_size;
+
+    // Generating a new batch
+    // This will be decreased on each call to crossy_slide_window until it
+    // reaches 0, at which point we will generate a new batch
+    // and reset the current batch to the batch size
+    map->remaining_lines = batch_size;
 
     // Freeing the lines
     for (size_t i = 0; i < batch_size; i++) {
