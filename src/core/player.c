@@ -6,7 +6,7 @@
 CrossyPlayer *crossy_create_player(CrossyMap *map) {
     CrossyPlayer *player = malloc(sizeof(CrossyPlayer));
     if (player == NULL) {
-        return NULL; // TODO(anise): Handle
+        return NULL; // TODO(anise): Handle memory allocation failure
     }
     player->current_line     = 0;
     player->current_position = map->line_size / 2;
