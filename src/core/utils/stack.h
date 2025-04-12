@@ -8,7 +8,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "src/core/map.h"
+#include "core/map.h"
 
 /* A node of the stack */
 typedef struct CrossyMapStackNode {
