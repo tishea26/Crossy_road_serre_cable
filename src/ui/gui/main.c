@@ -12,6 +12,8 @@
 const int WIDTH  = 640;
 const int HEIGHT = 480;
 
+#ifndef TESTING
+
 int main(void) {
     if (SDL_Init(SDL_INIT_EVERYTHING)) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in init: %s",
@@ -138,3 +140,5 @@ int main(void) {
 
     return 0;
 }
+
+#endif
