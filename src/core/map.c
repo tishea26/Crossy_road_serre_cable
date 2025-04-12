@@ -35,6 +35,31 @@ static CrossyLine crossy_generate_line(size_t size,
     return line;
 }
 
+/**
+ * @brief Generate an empty line with the given obstacle type
+ * @return Newly generated Line
+ */
+static CrossyLine crossy_generate_line_with_type(size_t size,
+                                                 double obstacle_probability,
+                                                 CrossyObstacleType type) {
+
+    CrossyLine line = {.type = type, .current_state = NULL};
+
+    line.current_state = malloc(sizeof(bool) * size);
+    if (!line.current_state) {
+        // TODO(anise): Handle memory allocation failure
+        exit(EXIT_FAILURE);
+    }
+
+    // Randomly place obstacles in the line
+    double threshold = obstacle_probability * 100;
+    for (size_t i = 0; i < size; i++) {
+        line.current_state[i] = crossy_randint(0, 100) < threshold;
+    }
+
+    return line;
+}
+
 void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
 
 /**
@@ -137,7 +162,7 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
 CrossyMap *crossy_create_map(size_t window, size_t line_size) {
     CrossyMap *map = malloc(sizeof(CrossyMap));
     if (map == NULL) {
-        return NULL; // TODO(anise): Handle
+        return NULL; // TODO(anise): Handle memory allocation failure
     }
 
     map->window          = window;
@@ -147,7 +172,7 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
 
     if (!map->lines) {
         free(map);
-        return NULL; // TODO(anise): Handle
+        return NULL; // TODO(anise): Handle memory allocation failure
     }
 
     size_t i = 0;
@@ -213,7 +238,7 @@ CrossyMap *crossy_copy_map(CrossyMap *map) {
 
     CrossyMap *copy = malloc(sizeof(CrossyMap));
     if (copy == NULL) {
-        return NULL; // TODO(anise): Handle
+        return NULL; // TODO(anise): Handle memory allocation failure
     }
 
     copy->window          = map->window;
@@ -223,7 +248,7 @@ CrossyMap *crossy_copy_map(CrossyMap *map) {
 
     if (!copy->lines) {
         free(copy);
-        return NULL; // TODO(anise): Handle
+        return NULL; // TODO(anise): Handle memory allocation failure
     }
 
     for (size_t i = 0; i < map->window; i++) {
@@ -281,9 +306,11 @@ void crossy_slide_window(CrossyMap *map) {
     // The line for this batch
     CrossyLine current_line = crossy_generate_line(map->line_size, .25);
 
-    // For each line in the batch, create a deep copy
+    // For each line in the batch, create a new line with the same type
+    CrossyObstacleType batch_type    = crossy_random_obstacle_type();
+    size_t             window_offset = map->window - batch_size;
     for (size_t j = 0; j < batch_size; j++) {
-        size_t index = map->window - batch_size + j;
+        size_t index = window_offset + j;
 
         // Make sure index is within bounds
         if (index >= map->window) {
@@ -291,30 +318,10 @@ void crossy_slide_window(CrossyMap *map) {
             break;
         }
 
-        // TODO(anise): Maybe I should free the line before assigning
-        // `current_state` to malloc ?
-        map->lines[index].type          = current_line.type;
-        map->lines[index].current_state = malloc(sizeof(bool) * map->line_size);
-
-        if (!map->lines[index].current_state) {
-            // Clean up previously allocated memory
-            for (size_t k = 0; k < map->window; k++) {
-                if (k != index) { // Don't free the same memory twice
-                    crossy_destroy_line(map->lines[k]);
-                }
-            }
-            free(map->lines);
-            free(map);
-            // TODO(anise): Handle memory allocation failure
-            return;
-        }
-
-        // TODO(anise): It might need to create new `current_state` instead
-        // to have different lines of the same type in the batch
-        // Copy the current state
-        for (size_t k = 0; k < map->line_size; k++) {
-            map->lines[index].current_state[k] = current_line.current_state[k];
-        }
+        // Don't need to free `map->lines[index]` here, because the lines moved
+        // down and are still in use
+        map->lines[index] =
+            crossy_generate_line_with_type(map->line_size, .25, batch_type);
     }
 
     // Free the template line
