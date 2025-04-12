@@ -40,6 +40,7 @@ typedef enum CrossyObstacleMovement {
  * @brief An obstacle type with its properties
  */
 typedef struct CrossyObstacle {
+    /* The type of the obstacle */
     CrossyObstacleType type;
     /* Moving direction of the obstacle */
     CrossyObstacleMovement direction;

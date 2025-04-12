@@ -35,15 +35,30 @@ static CrossyLine crossy_generate_line(size_t size,
     return line;
 }
 
+void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
+
 /**
- * @brief Free all resources associated with the line
- * @param line Pointer to the Line to destroy
+ * @brief Copy the line
+ * @param line The line to copy
+ * @return A copy of the line
+ * @note The caller is responsible for freeing the returned line
  */
-static void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
+static CrossyLine crossy_copy_line(size_t size, CrossyLine line) {
+    CrossyLine copy    = {.type = line.type, .current_state = NULL};
+    copy.current_state = malloc(sizeof(bool) * size);
+    if (!copy.current_state) {
+        // TODO(anise): Handle memory allocation failure
+        exit(EXIT_FAILURE);
+    }
+    for (size_t i = 0; i < size; i++) {
+        copy.current_state[i] = line.current_state[i];
+    }
+    return copy;
+}
 
 /**
  * @brief Move obstacles in a single line according to their direction and speed
- * @param line Pointer to the Line to update
+ * @param line The line to update
  * @return `true` if the player is out of the map, `false` otherwise
  * @note The `player` parameter should only be set different to NULL if the
  * player is on the given line
@@ -125,10 +140,10 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
         return NULL; // TODO(anise): Handle
     }
 
-    map->window        = window;
-    map->current_batch = crossy_randint(1, 3);
-    map->line_size     = line_size;
-    map->lines         = malloc(window * sizeof(CrossyLine));
+    map->window          = window;
+    map->remaining_lines = 0;
+    map->line_size       = line_size;
+    map->lines           = malloc(window * sizeof(CrossyLine));
 
     if (!map->lines) {
         free(map);
@@ -138,7 +153,7 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
     size_t i = 0;
     while (i < window) {
         // Batch size for this iteration
-        size_t batch_size = crossy_randint(1, 3);
+        size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
         batch_size = (i + batch_size > window) ? (window - i) : batch_size;
 
         // The line for this batch
@@ -171,6 +186,8 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size) {
 
         // Move to the next batch
         i += batch_size;
+        // Keeping the last batch size as remaining lines before the next batch
+        map->remaining_lines = batch_size;
     }
 
     return map;
@@ -189,8 +206,35 @@ void crossy_destroy_map(CrossyMap *map) {
     free(map);
 }
 
+CrossyMap *crossy_copy_map(CrossyMap *map) {
+    if (map == NULL) {
+        return NULL;
+    }
+
+    CrossyMap *copy = malloc(sizeof(CrossyMap));
+    if (copy == NULL) {
+        return NULL; // TODO(anise): Handle
+    }
+
+    copy->window          = map->window;
+    copy->remaining_lines = map->remaining_lines;
+    copy->line_size       = map->line_size;
+    copy->lines           = malloc(map->window * sizeof(CrossyLine));
+
+    if (!copy->lines) {
+        free(copy);
+        return NULL; // TODO(anise): Handle
+    }
+
+    for (size_t i = 0; i < map->window; i++) {
+        copy->lines[i] = crossy_copy_line(map->line_size, map->lines[i]);
+    }
+
+    return copy;
+}
+
 bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
-    if (map == NULL || player == NULL) {
+    if (map == NULL) {
         return false;
     }
     unsigned int current_line =
@@ -209,16 +253,20 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
 
 void crossy_slide_window(CrossyMap *map) {
     // Decreasing the current batch
-    map->current_batch--;
+    map->remaining_lines--;
     // If the current batch is not empty, we do nothing
-    if (map->current_batch > 0)
+    if (map->remaining_lines > 0)
         return;
-    // Generating a new batch
-    map->current_batch = crossy_randint(1, 3);
 
     // Generating new lines
-    size_t batch_size = crossy_randint(1, 3);
+    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
     batch_size        = (map->window < batch_size) ? map->window : batch_size;
+
+    // Generating a new batch
+    // This will be decreased on each call to crossy_slide_window until it
+    // reaches 0, at which point we will generate a new batch
+    // and reset the current batch to the batch size
+    map->remaining_lines = batch_size;
 
     // Freeing the lines
     for (size_t i = 0; i < batch_size; i++) {
@@ -243,6 +291,8 @@ void crossy_slide_window(CrossyMap *map) {
             break;
         }
 
+        // TODO(anise): Maybe I should free the line before assigning
+        // `current_state` to malloc ?
         map->lines[index].type          = current_line.type;
         map->lines[index].current_state = malloc(sizeof(bool) * map->line_size);
 
@@ -259,6 +309,8 @@ void crossy_slide_window(CrossyMap *map) {
             return;
         }
 
+        // TODO(anise): It might need to create new `current_state` instead
+        // to have different lines of the same type in the batch
         // Copy the current state
         for (size_t k = 0; k < map->line_size; k++) {
             map->lines[index].current_state[k] = current_line.current_state[k];

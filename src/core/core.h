@@ -12,6 +12,7 @@
 #include "map.h"
 #include "obstacle.h"
 #include "player.h"
+#include "utils/stack.h"
 
 typedef struct CrossyObstacleMovementEnum {
     /* When the obstacle shouldn't move */
@@ -79,6 +80,18 @@ typedef struct CrossyModule {
      * @param map Pointer to the CrossyMap to update
      */
     void (*slide_window)(CrossyMap *map);
+
+    /* NEXT FUNCTIONS */
+    /**
+     * @brief Generates all possible maps from the given map and pushes them to
+     * the stack
+     * @param map The base map to modify
+     * @param player The player object
+     * @param stack The stack to push valid maps to
+     * @return The stack with all valid maps
+     */
+    CrossyMapStack *(*generate_next_maps)(CrossyMap *map, CrossyPlayer *player,
+                                          CrossyMapStack *stack);
 
     /* OBSTACLE FUNCTIONS */
     /**

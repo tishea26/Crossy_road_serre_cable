@@ -9,9 +9,11 @@
 
 #include "core.h"
 #include "map.h"
+#include "next.h"
 #include "obstacle.h"
 #include "player.h"
 #include "utils/random.h"
+#include "utils/stack.h"
 
 const CrossyModule Crossy = {
     .NUMBER_OF_OBSTACLES = CROSSY_NUMBER_OF_OBSTACLES,
@@ -36,6 +38,8 @@ const CrossyModule Crossy = {
     .destroy_map    = crossy_destroy_map,
     .move_obstacles = crossy_move_obstacles,
     .slide_window   = crossy_slide_window,
+
+    .generate_next_maps = crossy_generate_next_maps,
 
     .random_obstacle_type = crossy_random_obstacle_type,
     .type_to_obstacle     = crossy_type_to_obstacle,
