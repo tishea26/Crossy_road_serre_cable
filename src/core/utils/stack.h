@@ -28,7 +28,7 @@ typedef struct {
 /* Create a new empty stack */
 CrossyMapStack *crossy_create_stack(void);
 /* Free the stack and all its elements */
-void crossy_free_stack(CrossyMapStack *stack);
+void crossy_destroy_stack(CrossyMapStack *stack);
 /* Push a new element on the stack */
 void crossy_stack_push(CrossyMapStack *stack, CrossyMap *value);
 /* Pop an element from the top of the stack */
