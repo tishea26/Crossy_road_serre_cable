@@ -16,7 +16,7 @@ CrossyMapStack *crossy_create_stack(void) {
     return stack;
 }
 
-void crossy_free_stack(CrossyMapStack *stack) {
+void crossy_destroy_stack(CrossyMapStack *stack) {
     if (stack == NULL) {
         return;
     }
