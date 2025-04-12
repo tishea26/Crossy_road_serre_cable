@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "src/core/map.h"
+#include "core/map.h"
 #include "stack.h"
 
 CrossyMapStack *crossy_create_stack(void) {
@@ -45,7 +45,7 @@ void crossy_stack_push(CrossyMapStack *stack, CrossyMap *value) {
 }
 
 CrossyMap *crossy_stack_pop(CrossyMapStack *stack) {
-    if (is_empty(stack)) {
+    if (crossy_stack_is_empty(stack)) {
         return NULL;
     }
     CrossyMap          *result = stack->first->value;
@@ -57,7 +57,7 @@ CrossyMap *crossy_stack_pop(CrossyMapStack *stack) {
 }
 
 CrossyMap *crossy_stack_peek(CrossyMapStack *stack) {
-    return is_empty(stack) ? NULL : stack->first->value;
+    return crossy_stack_is_empty(stack) ? NULL : stack->first->value;
 }
 
 bool crossy_stack_is_empty(CrossyMapStack *stack) {

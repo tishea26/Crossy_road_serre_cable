@@ -35,11 +35,7 @@ static CrossyLine crossy_generate_line(size_t size,
     return line;
 }
 
-/**
- * @brief Free all resources associated with the line
- * @param line Pointer to the Line to destroy
- */
-static void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
+void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
 
 /**
  * @brief Copy the line
@@ -295,6 +291,8 @@ void crossy_slide_window(CrossyMap *map) {
             break;
         }
 
+        // TODO(anise): Maybe I should free the line before assigning
+        // `current_state` to malloc ?
         map->lines[index].type          = current_line.type;
         map->lines[index].current_state = malloc(sizeof(bool) * map->line_size);
 
@@ -311,6 +309,8 @@ void crossy_slide_window(CrossyMap *map) {
             return;
         }
 
+        // TODO(anise): It might need to create new `current_state` instead
+        // to have different lines of the same type in the batch
         // Copy the current state
         for (size_t k = 0; k < map->line_size; k++) {
             map->lines[index].current_state[k] = current_line.current_state[k];

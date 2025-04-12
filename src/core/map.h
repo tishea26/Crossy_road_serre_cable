@@ -33,6 +33,12 @@ typedef struct CrossyLine {
 } CrossyLine;
 
 /**
+ * @brief Free all resources associated with the line
+ * @param line Pointer to the Line to destroy
+ */
+void crossy_destroy_line(CrossyLine line);
+
+/**
  * @brief A game map
  */
 typedef struct CrossyMap {

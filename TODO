@@ -1,0 +1,5 @@
+# TODO
+
+[ ] (anise, core) Better error explanation on fatal memory allocation failures  
+[ ] (anise, core) Create a set data type and use it to speed up `crossy_generate_next_maps`  
+[ ] (anise, core) Acknowledge for player movements in `crossy_generate_next_maps` and maybe store the whole game state (map + player) in the stack  
