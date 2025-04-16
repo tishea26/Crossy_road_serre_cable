@@ -99,20 +99,28 @@ int main(void) {
         for (int y = 0; y < 10; y++) {
             for (int x = 0; x < 10; x++) {
                 SDL_Rect tileRect = {x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE};
-                if (map->lines[y].type == CROSSY_STONE) {
-                    SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
-                } else if (map->lines[y].type == CROSSY_CAR) {
-                    SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                } else if (map->lines[y].type == CROSSY_TRUCK) {
-                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                } else if (map->lines[y].type == CROSSY_LOG) {
-                    SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
-                } else if (map->lines[y].type == CROSSY_TURTLE) {
-                    SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                } else {
-                    SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
+                switch (map->lines[y].type) {
+                    case CROSSY_STONE:
+                        SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_CAR:
+                        SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_TRUCK:
+                        SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_LOG:
+                        SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_TURTLE:
+                        SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                        break;
+                    default:
+                        SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
                 }
-                SDL_RenderFillRect(renderer, &tileRect);
+                SDL_RenderFillRect(renderer, &tileRect); 
+                SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                SDL_RenderDrawRect(renderer, &tileRect); 
             }
         }
 
