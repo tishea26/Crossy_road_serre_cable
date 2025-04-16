@@ -10,6 +10,11 @@
 #ifndef CROSSY_CORE_MAP_H
 #define CROSSY_CORE_MAP_H
 
+// The maximum batch size for the map
+// This is the maximum number of lines that can be generated in a single batch
+// of obstacles
+#define CROSSY_MAX_BATCH_SIZE 3
+
 #include <stddef.h>
 
 #include "obstacle.h"
@@ -28,11 +33,17 @@ typedef struct CrossyLine {
 } CrossyLine;
 
 /**
+ * @brief Free all resources associated with the line
+ * @param line Pointer to the Line to destroy
+ */
+void crossy_destroy_line(CrossyLine line);
+
+/**
  * @brief A game map
  */
 typedef struct CrossyMap {
-    /* Size of the last batch created */
-    size_t current_batch;
+    /* Number of remaining lines before creating another batch of obstacles */
+    size_t remaining_lines;
     /* Size of the sliding window */
     size_t window;
     /* Line size */
@@ -53,6 +64,14 @@ CrossyMap *crossy_create_map(size_t window, size_t line_size);
  * @param map Pointer to the Map to destroy
  */
 void crossy_destroy_map(CrossyMap *map);
+
+/**
+ * @brief Copy the map
+ * @param map The map to copy
+ * @return A copy of the map
+ * @note The caller is responsible for freeing the returned map
+ */
+CrossyMap *crossy_copy_map(CrossyMap *map);
 
 /**
  * @brief Move all obstacles in the map

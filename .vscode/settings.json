@@ -6,7 +6,11 @@
         "core.h": "c",
         "obstacle.h": "c",
         "player.h": "c",
-        "sdl_image.h": "c"
+        "map.h": "c",
+        "stack.h": "c",
+        "stdbool.h": "c",
+        "stddef.h": "c",
+        "stack": "c"
     },
     "conventionalCommits.scopes": [
         "repo",
