@@ -120,7 +120,7 @@ int main(void) {
                 }
                 SDL_RenderFillRect(renderer, &tileRect); 
                 SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                SDL_RenderDrawRect(renderer, &tileRect); 
+                SDL_RenderDrawRect(renderer, &tileRect);
             }
         }
 
