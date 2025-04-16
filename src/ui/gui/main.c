@@ -87,6 +87,9 @@ int main(void) {
                     break;
             }
         }
+        if (cm->colliding(map, player)) {
+            SDL_Log("Collision AAAAA");
+        }
 
         // Render background
         SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
@@ -96,7 +99,19 @@ int main(void) {
         for (int y = 0; y < 10; y++) {
             for (int x = 0; x < 10; x++) {
                 SDL_Rect tileRect = {x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE};
-                SDL_SetRenderDrawColor(renderer, 0xAA, 0xAA, 0xAA, SDL_ALPHA_OPAQUE);
+                if (map->lines[y].type == CROSSY_STONE) {
+                    SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                } else if (map->lines[y].type == CROSSY_CAR) {
+                    SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                } else if (map->lines[y].type == CROSSY_TRUCK) {
+                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                } else if (map->lines[y].type == CROSSY_LOG) {
+                    SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                } else if (map->lines[y].type == CROSSY_TURTLE) {
+                    SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                } else {
+                    SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
+                }
                 SDL_RenderFillRect(renderer, &tileRect);
             }
         }
