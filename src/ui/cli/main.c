@@ -2,6 +2,8 @@
 #include <ncurses.h>
 #include "game_utils.h"
 
+#include "core/core.h"
+
 #ifndef TESTING
 int main(int argc, char const *argv[]) {
 

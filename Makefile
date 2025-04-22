@@ -16,11 +16,12 @@
 
 # Compiler and flags
 CC = clang
-CFLAGS = -Wall -Wextra -Wpedantic -std=c99
+CFLAGS = -Wall -Wextra -Wpedantic -Isrc/
 DEBUGFLAGS = -fsanitize=address -g
 
 # Binary name
 PROJECT = crossy
+VERSION = 1.0
 
 # Directory structure
 SRC_DIR = src
@@ -47,6 +48,39 @@ TESTING_OBJ_DIR = $(OBJ_DIR)/testing
 TEST_OBJ_DIR = $(TESTING_OBJ_DIR)/tests
 TEST_SRC_OBJ_DIR = $(TESTING_OBJ_DIR)/src
 
+# Terminal styling (works even in pipelines)
+BOLD := $(shell tput bold 2>/dev/null || echo '')
+SGR0 := $(shell tput sgr0 2>/dev/null || echo '')
+SITM := $(shell tput sitm 2>/dev/null || echo '')
+SMUL := $(shell tput smul 2>/dev/null || echo '')
+SETAF244 := $(shell if [ $$(tput colors 2>/dev/null || echo 0) -ge 256 ] 2>/dev/null; then tput setaf 244 2>/dev/null || echo ''; else tput setaf 0 2>/dev/null || echo ''; fi)
+
+######################################
+#             LIBRARIES              #
+######################################
+
+# SDL2
+ifndef SDL2_CFLAGS
+ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
+SDL2_CFLAGS = $(shell sdl2-config --cflags)
+else ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
+SDL2_CFLAGS = $(shell pkg-config --cflags sdl2)
+else
+$(error "SDL2 not found. Please install it or provide the `SDL2_CFLAGS` flag manually.")
+endif
+endif
+
+ifndef SDL2_LDFLAGS
+ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
+SDL2_LDFLAGS = $(shell sdl2-config --libs)
+else ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
+SDL2_LDFLAGS = $(shell pkg-config --libs sdl2)
+else
+$(error "SDL2 not found. Please install it or provide the `SDL2_LDFLAGS` manually.")
+endif
+endif
+
+
 ######################################
 #               CHECKS               #
 ######################################
@@ -66,27 +100,43 @@ endif
 # Detect platform
 UNAME := $(shell uname)
 ifeq ($(UNAME), Darwin)
-    PLATFORM = macos
+    PLATFORM ?= macos
 else ifeq ($(UNAME), Linux)
-    PLATFORM = linux
+    PLATFORM ?= linux
 else
-    PLATFORM = windows
+    PLATFORM ?= windows
+endif
+
+ifeq ($(PLATFORM), windows)
 	TARGET_EXTENSION = ".exe"
+else
+	TARGET_EXTENSION = ""
 endif
 
 # Version information from git (if available)
-GIT_VERSION := $(shell git describe --tags --always 2>/dev/null || echo "unknown")
+ifdef CI_COMMIT_SHORT_SHA
+    GIT_VERSION := $(CI_COMMIT_SHORT_SHA)
+# GitLab CI - full SHA that needs truncation
+else ifdef CI_COMMIT_SHA
+    GIT_VERSION := $(shell echo ${CI_COMMIT_SHA} | cut -c1-8)
+# GitHub Actions
+else ifdef GITHUB_SHA
+    GIT_VERSION := $(shell echo ${GITHUB_SHA} | cut -c1-8)
+else
+	GIT_VERSION := $(shell git describe --tags --always 2>/dev/null || echo "unknown")
+endif
+
 BUILD_DATE := $(shell date +"%Y-%m-%d")
-CFLAGS += -DVERSION=\"$(GIT_VERSION)\" -DBUILD_DATE=\"$(BUILD_DATE)\" -DPLATFORM=\"$(PLATFORM)\"
+CFLAGS += -DVERSION=\"$(VERSION)-$(GIT_VERSION)\" -DBUILD_DATE=\"$(BUILD_DATE)\" -DPLATFORM=\"$(PLATFORM)\"
 
 # Add TESTING flag to test objects
-TEST_CFLAGS = $(CFLAGS) -DTESTING
+TEST_CFLAGS = $(CFLAGS) -DTESTING -Itests/snow/ -DSNOW_ENABLED
 
 # Source files
-CORE_SRC = $(wildcard $(CORE_DIR)/*.c)
-AI_SRC = $(wildcard $(AI_DIR)/*.c)
-CLI_SRC = $(wildcard $(CLI_DIR)/*.c)
-GUI_SRC = $(wildcard $(GUI_DIR)/*.c)
+CORE_SRC = $(wildcard $(CORE_DIR)/*.c) $(wildcard $(CORE_DIR)/**/*.c)
+AI_SRC = $(wildcard $(AI_DIR)/*.c) $(wildcard $(AI_DIR)/**/*.c)
+CLI_SRC = $(wildcard $(CLI_DIR)/*.c) $(wildcard $(CLI_DIR)/**/*.c)
+GUI_SRC = $(wildcard $(GUI_DIR)/*.c) $(wildcard $(GUI_DIR)/**/*.c)
 
 # Object files
 CORE_OBJ = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(CORE_SRC))
@@ -114,7 +164,7 @@ TEST_GUI_SRC_OBJ = $(patsubst $(SRC_DIR)/%.c,$(TEST_SRC_OBJ_DIR)/%.o,$(GUI_SRC))
 
 # Targets
 TARGET_PREFIX = $(BIN_DIR)/$(PROJECT)
-TARGET_SUFFIX = $(GIT_VERSION)-$(PLATFORM)-$(BUILD_TYPE)$(TARGET_EXTENSION)
+TARGET_SUFFIX = $(VERSION)-$(GIT_VERSION)-$(PLATFORM)-$(BUILD_TYPE)$(TARGET_EXTENSION)
 CLI_TARGET = $(TARGET_PREFIX)-cli-$(TARGET_SUFFIX)
 GUI_TARGET = $(TARGET_PREFIX)-gui-$(TARGET_SUFFIX)
 TEST_CORE_TARGET = $(TARGET_PREFIX)-test-core-$(TARGET_SUFFIX)
@@ -138,57 +188,57 @@ endif
 # Help command
 .PHONY: help
 help:
-	@echo "$(shell tput sitm 2>/dev/null || tput sgr0)Crossy Makefile$(shell tput sgr0)"
+	@echo "$(SITM)Crossy Makefile$(SGR0)"
 	@echo ""
 	@echo "Usage:"
-	@echo "  $(shell tput bold)make$(shell tput sgr0) <command> [BUILD_TYPE=debug|release] [VERBOSE=1]"
+	@echo "  $(BOLD)make$(SGR0) <command> [BUILD_TYPE=debug|release] [VERBOSE=1]"
 	@echo ""
 	@echo "Build types:"
 	@echo "  debug:     Build with debug info (default)"
 	@echo "  release:   Build optimized version"
 	@echo ""
 	@echo "Available commands:"
-	@echo "  $(shell tput bold)all:        Compile everything$(shell tput sgr0)"
-	@echo "  $(shell tput bold)run:        Run the game (GUI)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)run/cli:    Run the CLI version$(shell tput sgr0)"
-	@echo "  $(shell tput bold)test:       Run all tests$(shell tput sgr0)"
-	@echo "  $(shell tput bold)routine:    Run routine checks$(shell tput sgr0) $(shell tput bold; if [ $$(tput colors 2>/dev/null || echo 0) -ge 256 ]; then tput setaf 244; else tput setaf 0; fi)(clean, format, docs, lint)$(shell tput sgr0)"
+	@echo "  $(BOLD)all:        Compile everything$(SGR0)"
+	@echo "  $(BOLD)run:        Run the game (GUI)$(SGR0)"
+	@echo "  $(BOLD)run/cli:    Run the CLI version$(SGR0)"
+	@echo "  $(BOLD)test:       Run all tests$(SGR0)"
+	@echo "  $(BOLD)routine:    Run routine checks$(SGR0) $(BOLD)$(SETAF244)(clean, format, docs, lint)$(SGR0)"
 	@echo ""
 	@echo "Available test commands:"
-	@echo "  $(shell tput bold)test/ai:     Test AI component$(shell tput sgr0)"
-	@echo "  $(shell tput bold)test/core:   Test core component$(shell tput sgr0)"
-	@echo "  $(shell tput bold)test/cli:    Test CLI interface$(shell tput sgr0)"
-	@echo "  $(shell tput bold)test/gui:    Test GUI interface$(shell tput sgr0)"
+	@echo "  $(BOLD)test/ai:     Test AI component$(SGR0)"
+	@echo "  $(BOLD)test/core:   Test core component$(SGR0)"
+	@echo "  $(BOLD)test/cli:    Test CLI interface$(SGR0)"
+	@echo "  $(BOLD)test/gui:    Test GUI interface$(SGR0)"
 	@echo ""
 	@echo "Other commands:"
-	@echo "  $(shell tput bold)info:         	Show build configuration$(shell tput sgr0)"
-	@echo "  $(shell tput bold)docs:			Generate documentation$(shell tput sgr0)"
-	@echo "  $(shell tput bold)clean:		Clean build files$(shell tput sgr0)"
-	@echo "  $(shell tput bold)clean/all:		Clean everything$(shell tput sgr0)"
-	@echo "  $(shell tput bold)lint:			Run linters$(shell tput sgr0)"
-	@echo "  $(shell tput bold)lint/tests:		Lint test code$(shell tput sgr0)"
-	@echo "  $(shell tput bold)format:		Format code$(shell tput sgr0)"
-	@echo "  $(shell tput bold)format/tests: 	Format test code$(shell tput sgr0)"
+	@echo "  $(BOLD)info:		Show build configuration$(SGR0)"
+	@echo "  $(BOLD)docs:		Generate documentation$(SGR0)"
+	@echo "  $(BOLD)clean:	Clean build files$(SGR0)"
+	@echo "  $(BOLD)clean/all:	Clean everything$(SGR0)"
+	@echo "  $(BOLD)lint:		Run linters$(SGR0)"
+	@echo "  $(BOLD)lint/tests:	Lint test code$(SGR0)"
+	@echo "  $(BOLD)format:	Format code$(SGR0)"
+	@echo "  $(BOLD)format/tests: Format test code$(SGR0)"
 	@echo ""
 	@echo "Current configuration:"
-	@echo "  $(shell tput bold)Platform:    $(PLATFORM)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Build type:  $(BUILD_TYPE)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Version:     $(GIT_VERSION)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Build date:  $(BUILD_DATE)$(shell tput sgr0)"
+	@echo "  $(BOLD)Platform:    $(PLATFORM)$(SGR0)"
+	@echo "  $(BOLD)Build type:  $(BUILD_TYPE)$(SGR0)"
+	@echo "  $(BOLD)Version:     $(VERSION)-$(GIT_VERSION)$(SGR0)"
+	@echo "  $(BOLD)Build date:  $(BUILD_DATE)$(SGR0)"
 	@echo ""
 	@echo "For more information, visit the repository at"
-	@echo "  $(shell tput smul)https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29$(shell tput sgr0)"
+	@echo "  $(SMUL)https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29$(SGR0)"
 
 # Info command
 .PHONY: info
 info:
-	@echo "$(shell tput bold)🔍 Build Configuration:$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Platform:    $(PLATFORM)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Build type:  $(BUILD_TYPE)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Version:     $(GIT_VERSION)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Build date:  $(BUILD_DATE)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)Compiler:    $(CC)$(shell tput sgr0)"
-	@echo "  $(shell tput bold)CFLAGS:      $(CFLAGS)$(shell tput sgr0)"
+	@echo "$(BOLD)🔍 Build Configuration:$(SGR0)"
+	@echo "  $(BOLD)Platform:    $(PLATFORM)$(SGR0)"
+	@echo "  $(BOLD)Build type:  $(BUILD_TYPE)$(SGR0)"
+	@echo "  $(BOLD)Version:     $(VERSION)-$(GIT_VERSION)$(SGR0)"
+	@echo "  $(BOLD)Build date:  $(BUILD_DATE)$(SGR0)"
+	@echo "  $(BOLD)Compiler:    $(CC)$(SGR0)"
+	@echo "  $(BOLD)CFLAGS:      $(CFLAGS)$(SGR0)"
 
 ######################################
 #          ROUTINE UTILITIES         #
@@ -201,38 +251,38 @@ routine: clean format docs lint
 # Clean commands
 .PHONY: clean clean/all
 clean:
-	@echo "$(shell tput bold)🧹 Cleaning build files...$(shell tput sgr0)"
+	@echo "$(BOLD)🧹 Cleaning build files...$(SGR0)"
 	$(SILENT)rm -rf $(OBJ_DIR)
 
 clean/all: clean
-	@echo "$(shell tput bold)🧹 Performing deep clean...$(shell tput sgr0)"
+	@echo "$(BOLD)🧹 Performing deep clean...$(SGR0)"
 	$(SILENT)rm -rf $(BIN_DIR)
 	$(SILENT)rm -rf $(DOC_DIR)
 
 # Linting commands
 .PHONY: lint lint/tests
 lint:
-	@echo "$(shell tput bold)🔍 Linting the code...$(shell tput sgr0)"
+	@echo "$(BOLD)🔍 Linting the code...$(SGR0)"
 	$(SILENT)clang-tidy $(CORE_SRC) $(AI_SRC) $(CLI_SRC) $(GUI_SRC)
 
 lint/tests:
-	@echo "$(shell tput bold)🧪 Linting the tests...$(shell tput sgr0)"
+	@echo "$(BOLD)🧪 Linting the tests...$(SGR0)"
 	$(SILENT)clang-tidy $(TEST_CORE_SRC) $(TEST_AI_SRC) $(TEST_CLI_SRC) $(TEST_GUI_SRC)
 
 # Formatting commands
 .PHONY: format format/tests
 format:
-	@echo "$(shell tput bold)✨ Formatting the code...$(shell tput sgr0)"
-	$(SILENT)clang-format -i $(CORE_SRC) $(AI_SRC) $(CLI_SRC) $(GUI_SRC) $(CORE_DIR)/*.h $(AI_DIR)/*.h $(CLI_DIR)/*.h $(GUI_DIR)/*.h
+	@echo "$(BOLD)✨ Formatting the code...$(SGR0)"
+	$(SILENT)clang-format -i $(CORE_SRC) $(AI_SRC) $(CLI_SRC) $(GUI_SRC) $(CORE_DIR)/*.h $(AI_DIR)/*.h $(CLI_DIR)/*.h $(GUI_DIR)/*.h || true
 
 format/tests:
-	@echo "$(shell tput bold)🧪 Formatting the tests...$(shell tput sgr0)"
-	$(SILENT)clang-format -i $(TEST_CORE_SRC) $(TEST_AI_SRC) $(TEST_CLI_SRC) $(TEST_GUI_SRC) $(TEST_CORE_DIR)/*.h $(TEST_AI_DIR)/*.h $(TEST_CLI_DIR)/*.h $(TEST_GUI_DIR)/*.h
+	@echo "$(BOLD)🧪 Formatting the tests...$(SGR0)"
+	$(SILENT)clang-format -i $(TEST_CORE_SRC) $(TEST_AI_SRC) $(TEST_CLI_SRC) $(TEST_GUI_SRC) $(TEST_CORE_DIR)/*.h $(TEST_AI_DIR)/*.h $(TEST_CLI_DIR)/*.h $(TEST_GUI_DIR)/*.h || true
 
 # Documentation command
 .PHONY: docs
 docs:
-	@echo "$(shell tput bold)📚 Generating the documentation...$(shell tput sgr0)"
+	@echo "$(BOLD)📚 Generating the documentation...$(SGR0)"
 	$(SILENT)doxygen Doxyfile
 
 
@@ -243,9 +293,23 @@ docs:
 
 # Source files
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
-	@echo "$(shell tput bold)🔨 Compiling $<...$(shell tput sgr0)"
 	$(SILENT)mkdir -p $(dir $@)
-	$(SILENT)$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(SILENT)if [ -n "$(filter $<,$(CORE_SRC))" ]; then \
+		echo "$(BOLD)🔨 (core) Compiling $<...$(SGR0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	elif [ -n "$(filter $<,$(AI_SRC))" ]; then \
+		echo "$(BOLD)🔨 (ai) Compiling $<...$(SGR0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	elif [ -n "$(filter $<,$(CLI_SRC))" ]; then \
+		echo "$(BOLD)🔨 (cli) Compiling $<...$(SGR0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	elif [ -n "$(filter $<,$(GUI_SRC))" ]; then \
+		echo "$(BOLD)🔨 (gui) Compiling $<...$(SGR0)"; \
+		$(CC) $(CFLAGS) $(SDL2_CFLAGS) -MMD -MP -c $< -o $@; \
+	else \
+		echo "$(BOLD)🔨 Compiling $<...$(SGR0)"; \
+		$(CC) $(CFLAGS) -MMD -MP -c $< -o $@; \
+	fi
 
 # Include generated dependencies
 -include $(OBJ_DIR)/*.d $(TEST_OBJ_DIR)/*.d
@@ -253,27 +317,27 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 # Component build targets
 .PHONY: core ai ui cli gui
 core: $(CORE_OBJ)
-	@echo "$(shell tput bold)⚙️ Core module ready$(shell tput sgr0)"
+	@echo "$(BOLD)⚙️ Core module ready$(SGR0)"
 
 ai: $(AI_OBJ)
-	@echo "$(shell tput bold)🧠 AI module ready$(shell tput sgr0)"
+	@echo "$(BOLD)🧠 AI module ready$(SGR0)"
 
 ui: cli gui
 
 cli: $(CLI_TARGET)
-	@echo "$(shell tput bold)📝 CLI interface ready$(shell tput sgr0)"
+	@echo "$(BOLD)📝 CLI interface ready$(SGR0)"
 
 gui: $(GUI_TARGET)
-	@echo "$(shell tput bold)🖌️ GUI interface ready$(shell tput sgr0)"
+	@echo "$(BOLD)🖌️ GUI interface ready$(SGR0)"
 
 # Binary targets
 $(CLI_TARGET): $(CORE_OBJ) $(AI_OBJ) $(CLI_OBJ)
-	@echo "$(shell tput bold)🔗 Linking CLI interface...$(shell tput sgr0)"
+	@echo "$(BOLD)🔗 Linking CLI interface...$(SGR0)"
 	$(SILENT)$(CC) $(CFLAGS) -o $@ $^
 
 $(GUI_TARGET): $(CORE_OBJ) $(AI_OBJ) $(GUI_OBJ)
-	@echo "$(shell tput bold)🔗 Linking GUI interface...$(shell tput sgr0)"
-	$(SILENT)$(CC) $(CFLAGS) -o $@ $^
+	@echo "$(BOLD)🔗 Linking GUI interface...$(SGR0)"
+	$(SILENT)$(CC) $(CFLAGS) $(SDL2_LDFLAGS) -o $@ $^
 
 ######################################
 #              RUNNING               #
@@ -282,11 +346,11 @@ $(GUI_TARGET): $(CORE_OBJ) $(AI_OBJ) $(GUI_OBJ)
 # Run targets
 .PHONY: run run/cli
 run: $(GUI_TARGET)
-	@echo "$(shell tput bold)🎮 Running the game...$(shell tput sgr0)"
+	@echo "$(BOLD)🎮 Running the game...$(SGR0)"
 	$(SILENT)$(GUI_TARGET)
 
 run/cli: $(CLI_TARGET)
-	@echo "$(shell tput bold)🖥️  Running the CLI version...$(shell tput sgr0)"
+	@echo "$(BOLD)🖥️  Running the CLI version...$(SGR0)"
 	$(SILENT)$(CLI_TARGET)
 
 ######################################
@@ -295,54 +359,54 @@ run/cli: $(CLI_TARGET)
 
 # Source files with `TESTING` enabled
 $(TEST_SRC_OBJ_DIR)/%.o: $(SRC_DIR)/%.c
-	@echo "$(shell tput bold)🧪 Compiling $< with TESTING flag...$(shell tput sgr0)"
+	@echo "$(BOLD)🧪 Compiling $< with TESTING flag...$(SGR0)"
 	$(SILENT)mkdir -p $(dir $@)
 	$(SILENT)$(CC) $(TEST_CFLAGS) -MMD -MP -c $< -o $@
 
 # Test files
 $(TEST_OBJ_DIR)/%.o: $(TEST_DIR)/%.c
-	@echo "$(shell tput bold)🧪 Compiling test $<...$(shell tput sgr0)"
+	@echo "$(BOLD)🧪 Compiling test $<...$(SGR0)"
 	$(SILENT)mkdir -p $(dir $@)
 	$(SILENT)$(CC) $(TEST_CFLAGS) -MMD -MP -c $< -o $@
 
 # Test targets
 .PHONY: test test/core test/ai test/cli test/gui
 test: test/core test/ai test/cli test/gui
-	@echo "$(shell tput bold)✅ All tests completed$(shell tput sgr0)"
+	@echo "$(BOLD)✅ All tests completed$(SGR0)"
 
 test/core: $(TEST_CORE_TARGET)
-	@echo "$(shell tput bold)🧪 Testing the core...$(shell tput sgr0)"
+	@echo "$(BOLD)🧪 Testing the core...$(SGR0)"
 	$(SILENT)$(TEST_CORE_TARGET)
-	@echo "$(shell tput bold)✅ Core tests completed$(shell tput sgr0)"
+	@echo "$(BOLD)✅ Core tests completed$(SGR0)"
 
 test/ai: $(TEST_AI_TARGET)
-	@echo "$(shell tput bold)🧪 Testing the AI...$(shell tput sgr0)"
+	@echo "$(BOLD)🧪 Testing the AI...$(SGR0)"
 	$(SILENT)$(TEST_AI_TARGET)
-	@echo "$(shell tput bold)✅ AI tests completed$(shell tput sgr0)"
+	@echo "$(BOLD)✅ AI tests completed$(SGR0)"
 
 test/cli: $(TEST_CLI_TARGET)
-	@echo "$(shell tput bold)🧪 Testing the CLI...$(shell tput sgr0)"
+	@echo "$(BOLD)🧪 Testing the CLI...$(SGR0)"
 	$(SILENT)$(TEST_CLI_TARGET)
-	@echo "$(shell tput bold)✅ CLI tests completed$(shell tput sgr0)"
+	@echo "$(BOLD)✅ CLI tests completed$(SGR0)"
 
 test/gui: $(TEST_GUI_TARGET)
-	@echo "$(shell tput bold)🧪 Testing the GUI...$(shell tput sgr0)"
+	@echo "$(BOLD)🧪 Testing the GUI...$(SGR0)"
 	$(SILENT)$(TEST_GUI_TARGET)
-	@echo "$(shell tput bold)✅ GUI tests completed$(shell tput sgr0)"
+	@echo "$(BOLD)✅ GUI tests completed$(SGR0)"
 
 # Test binary targets
 $(TEST_CORE_TARGET): $(TEST_CORE_OBJ) $(TEST_CORE_SRC_OBJ)
-	@echo "$(shell tput bold)🔗 Linking core tests...$(shell tput sgr0)"
+	@echo "$(BOLD)🔗 Linking core tests...$(SGR0)"
 	$(SILENT)$(CC) $(TEST_CFLAGS) -o $@ $^
 
 $(TEST_AI_TARGET): $(TEST_AI_OBJ) $(TEST_AI_SRC_OBJ) $(TEST_CORE_SRC_OBJ)
-	@echo "$(shell tput bold)🔗 Linking AI tests...$(shell tput sgr0)"
+	@echo "$(BOLD)🔗 Linking AI tests...$(SGR0)"
 	$(SILENT)$(CC) $(TEST_CFLAGS) -o $@ $^
 
 $(TEST_CLI_TARGET): $(TEST_CLI_OBJ) $(TEST_CLI_SRC_OBJ) $(TEST_AI_SRC_OBJ)  $(TEST_CORE_SRC_OBJ)
-	@echo "$(shell tput bold)🔗 Linking CLI tests...$(shell tput sgr0)"
+	@echo "$(BOLD)🔗 Linking CLI tests...$(SGR0)"
 	$(SILENT)$(CC) $(TEST_CFLAGS) -o $@ $^
 
 $(TEST_GUI_TARGET): $(TEST_GUI_OBJ) $(TEST_GUI_SRC_OBJ) $(TEST_AI_SRC_OBJ) $(TEST_CORE_SRC_OBJ)
-	@echo "$(shell tput bold)🔗 Linking GUI tests...$(shell tput sgr0)"
+	@echo "$(BOLD)🔗 Linking GUI tests...$(SGR0)"
 	$(SILENT)$(CC) $(TEST_CFLAGS) -o $@ $^

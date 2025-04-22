@@ -1,5 +1,7 @@
 # Crossy
 
+[![pipeline status](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/badges/main/pipeline.svg)](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/-/commits/main)
+
 > A simple but fun game inspired by Crossy Road. Brought to you by the *Serre-Câble* team.
 
 ## Table of Contents
@@ -30,7 +32,13 @@
    git clone https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29.git
    ```
 
-2. Build the project
+2. Update the submodules
+
+   ```sh
+   git submodule update --init --recursive
+   ```
+
+3. Build the project
 
     ```sh
     make
@@ -52,7 +60,7 @@ make run
 If you just want to run the CLI version of the game, you can use
 
 ```sh
-make run-cli
+make run/cli
 ```
 
 ## Contributing
@@ -71,8 +79,9 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Acknowledgements
 
-- [Crossy Road](https://www.crossyroad.com/)
-- [SDL2](https://www.libsdl.org/)
+- [Crossy Road](https://www.crossyroad.com/) — The original game
+- [SDL2](https://www.libsdl.org/) — The library used for graphics and input
+- [snow](https://github.com/mortie/snow) — The testing library
 
 ## Disclaimer
 
