@@ -60,8 +60,9 @@ static void crossy_generate_line_permutations(
                 (permutation >> i) & 1;
         }
 
-        crossy_generate_line_permutations(current_map, player, stack, batch_size,
-                                   current_line_index + 1, window_offset);
+        crossy_generate_line_permutations(current_map, player, stack,
+                                          batch_size, current_line_index + 1,
+                                          window_offset);
         // Free the current map since the recursive call makes its own
         // copies
         crossy_destroy_map(current_map);
@@ -142,7 +143,7 @@ CrossyMapStack *crossy_generate_next_maps(CrossyMap *map, CrossyPlayer *player,
 
             // Start recursive generation with the first line in the batch
             crossy_generate_line_permutations(slided_with_type, player, stack,
-                                       batch_size, 0, window_offset);
+                                              batch_size, 0, window_offset);
 
             // Free the template map as we're done with it
             crossy_destroy_map(slided_with_type);
