@@ -55,13 +55,12 @@ int main(void) {
     SDL_FreeSurface(playerSurface);
 
     // Initialize Crossy Road core
-    const CrossyModule *cm = &Crossy;
-    CrossyMap *map = cm->create_map(10, 10);
-    CrossyPlayer *player = cm->create_player(map);
+    CrossyMap *map = Crossy.create_map(10, 10);
+    CrossyPlayer *player = Crossy.create_player(map);
 
     SDL_Event event;
     int running = 1;
-
+    unsigned int tick = 0;
     while (running) {
         // Handle events
         while (SDL_PollEvent(&event)) {
@@ -72,22 +71,22 @@ int main(void) {
                 case SDL_KEYDOWN:
                     switch (event.key.keysym.sym) {
                         case SDLK_UP:
-                            cm->move_player(map, player, CROSSY_PLAYER_UP);
+                            Crossy.move_player(map, player, CROSSY_PLAYER_UP);
                             break;
                         case SDLK_DOWN:
-                            cm->move_player(map, player, CROSSY_PLAYER_DOWN);
+                            Crossy.move_player(map, player, CROSSY_PLAYER_DOWN);
                             break;
                         case SDLK_LEFT:
-                            cm->move_player(map, player, CROSSY_PLAYER_LEFT);
+                            Crossy.move_player(map, player, CROSSY_PLAYER_LEFT);
                             break;
                         case SDLK_RIGHT:
-                            cm->move_player(map, player, CROSSY_PLAYER_RIGHT);
+                            Crossy.move_player(map, player, CROSSY_PLAYER_RIGHT);
                             break;
                     }
                     break;
             }
         }
-        if (cm->colliding(map, player)) {
+        if (Crossy.colliding(map, player)) {
             SDL_Log("Collision AAAAA");
         }
 
@@ -117,6 +116,12 @@ int main(void) {
                         break;
                     default:
                         SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
+                        break;
+                }
+                if (map->lines[y].current_state[x]){
+                    SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                } else {
+                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
                 }
                 SDL_RenderFillRect(renderer, &tileRect); 
                 SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
@@ -130,6 +135,11 @@ int main(void) {
 
         // Present the rendered frame
         SDL_RenderPresent(renderer);
+        SDL_Delay(100); // Delay to control frame rate
+        tick++;
+        if (tick % 10 == 0) {
+            Crossy.move_obstacles(map, player);
+        }
     }
 
     // Cleanup
