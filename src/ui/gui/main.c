@@ -63,7 +63,7 @@ int main(void) {
 
     SDL_Event event;
     int running = 1;
-    unsigned int tick = 0;
+    int tick = 0;
     while (running) {
         // Handle events
         while (SDL_PollEvent(&event)) {
@@ -88,6 +88,13 @@ int main(void) {
                     }
                     break;
             }
+        }
+        if (player->current_line == heightTiles - 4) {
+            Crossy.slide_window(map);
+            Crossy.slide_window(map);
+            Crossy.slide_window(map);
+            Crossy.slide_window(map);
+            player->current_line = player->current_line - 4;
         }
         if (Crossy.colliding(map, player)) {
             // Handle collision
@@ -162,10 +169,6 @@ int main(void) {
             TILE_SIZE, TILE_SIZE
         };
         SDL_RenderCopy(renderer, playerTexture, NULL, &playerRect);
-
-        if (player->current_line == heightTiles - 1) {
-            Crossy.slide_window(map);
-        }
         // Present the rendered frame
         SDL_RenderPresent(renderer);
         SDL_Delay(100); // Delay to control frame rate
