@@ -54,6 +54,7 @@ int main(void) {
     SDL_Texture *playerTexture = SDL_CreateTextureFromSurface(renderer, playerSurface);
     SDL_FreeSurface(playerSurface);
 
+    int collision = 0;
     // Initialize Crossy Road core
     CrossyMap *map = Crossy.create_map(10, 10);
     CrossyPlayer *player = Crossy.create_player(map);
@@ -87,7 +88,9 @@ int main(void) {
             }
         }
         if (Crossy.colliding(map, player)) {
-            SDL_Log("Collision AAAAA");
+            // Handle collision
+            collision++;
+            SDL_Log("Collision count: %d", collision);
         }
 
         // Render background
@@ -97,31 +100,29 @@ int main(void) {
         // Render map (basic tiles)
         for (int y = 0; y < 10; y++) {
             for (int x = 0; x < 10; x++) {
-                SDL_Rect tileRect = {x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE};
-                switch (map->lines[y].type) {
-                    case CROSSY_STONE:
-                        SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_CAR:
-                        SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_TRUCK:
-                        SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_LOG:
-                        SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_TURTLE:
-                        SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                        break;
-                    default:
-                        SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
-                        break;
-                }
+                SDL_Rect tileRect = {TILE_SIZE * x, HEIGHT - y * TILE_SIZE - TILE_SIZE, TILE_SIZE, TILE_SIZE};
+                SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
                 if (map->lines[y].current_state[x]){
-                    SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                } else {
-                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                    switch (map->lines[y].type) {
+                        case CROSSY_STONE:
+                            SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_CAR:
+                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_TRUCK:
+                            SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_LOG:
+                            SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_TURTLE:
+                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                            break;
+                        default:
+                            SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
+                            break;
+                    }
                 }
                 SDL_RenderFillRect(renderer, &tileRect); 
                 SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
@@ -130,7 +131,11 @@ int main(void) {
         }
 
         // Render player
-        SDL_Rect playerRect = {player->current_position * TILE_SIZE, player->current_line * TILE_SIZE, TILE_SIZE, TILE_SIZE};
+        SDL_Rect playerRect = {
+            TILE_SIZE * player->current_position,
+            HEIGHT - player->current_line * TILE_SIZE - TILE_SIZE,
+            TILE_SIZE, TILE_SIZE
+        };
         SDL_RenderCopy(renderer, playerTexture, NULL, &playerRect);
 
         // Present the rendered frame
