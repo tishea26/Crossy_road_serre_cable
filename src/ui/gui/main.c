@@ -16,6 +16,8 @@
 const int WIDTH  = 640;
 const int HEIGHT = 480;
 const int TILE_SIZE = 32; // Size of each tile in pixels
+const int DELAY = 100; // Delay in milliseconds
+const int TICK_RATE = 10; // Number of ticks per second
 
 #ifndef TESTING
 
@@ -111,11 +113,44 @@ int main(void) {
             for (int x = 0; x < widthTiles; x++) {
                 SDL_Rect tileRect = {TILE_SIZE * x, HEIGHT - y * TILE_SIZE - TILE_SIZE, TILE_SIZE, TILE_SIZE};
                 SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
+                switch (map->lines[y].type) {
+                    case CROSSY_STONE:
+                        SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_CAR:
+                        SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_TRUCK:
+                        SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_LOG:
+                        SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                        break;
+                    case CROSSY_TURTLE:
+                        SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                        break;
+                    default:
+                        SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                        break;
+                }
+                SDL_RenderFillRect(renderer, &tileRect);
+                SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                SDL_RenderDrawRect(renderer, &tileRect); 
+            }
+        }
+
+        for (int y = 0; y < heightTiles; y++) {
+            for (int x = 0; x < widthTiles; x++) {
                 // If the tile is an obstacle
                 if (map->lines[y].current_state[x]){
+                    int offset = 0;
+                    offset = TILE_SIZE / TICK_RATE * tick;
+                    CrossyObstacle currObstacle = Crossy.type_to_obstacle(map->lines[y].type);
+                    offset *= currObstacle.speed;
+                    offset *= (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
                     switch (map->lines[y].type) {
                         case CROSSY_STONE:
-                            SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
+                            SDL_SetRenderDrawColor(renderer, 0x50, 0x50, 0x50, SDL_ALPHA_OPAQUE);
                             break;
                         case CROSSY_CAR:
                             SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
@@ -133,48 +168,39 @@ int main(void) {
                             SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
                             break;
                     }
-                } else {
-                    switch (map->lines[y].type) {
-                        case CROSSY_STONE:
-                            SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_CAR:
-                            SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_TRUCK:
-                            SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_LOG:
-                            SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_TURTLE:
-                            SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                            break;
-                        default:
-                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                            break;
-                    }
-                    
+                    SDL_Rect tileRect = {
+                        TILE_SIZE * x + offset,
+                        HEIGHT - y * TILE_SIZE - TILE_SIZE,
+                        TILE_SIZE, TILE_SIZE
+                    };
+                    SDL_RenderFillRect(renderer, &tileRect); 
+                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                    SDL_RenderDrawRect(renderer, &tileRect);
                 }
-                SDL_RenderFillRect(renderer, &tileRect); 
-                SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                SDL_RenderDrawRect(renderer, &tileRect);
             }
         }
-
+        int playerObstacleOffset = 0;
+        CrossyObstacleType playerObstacleType = map->lines[player->current_line].type;
+        if (playerObstacleType == CROSSY_TURTLE || playerObstacleType == CROSSY_LOG) {
+            playerObstacleOffset = TILE_SIZE / TICK_RATE * tick;
+            playerObstacleOffset *= Crossy.type_to_obstacle(map->lines[player->current_line].type).speed;
+            playerObstacleOffset *= (Crossy.type_to_obstacle(map->lines[player->current_line].type).direction == CROSSY_MOVE_LEFT) ? -1 : 1;
+        }
         // Render player
         SDL_Rect playerRect = {
-            TILE_SIZE * player->current_position,
+            TILE_SIZE * player->current_position + playerObstacleOffset,
             HEIGHT - player->current_line * TILE_SIZE - TILE_SIZE,
             TILE_SIZE, TILE_SIZE
         };
         SDL_RenderCopy(renderer, playerTexture, NULL, &playerRect);
         // Present the rendered frame
         SDL_RenderPresent(renderer);
-        SDL_Delay(100); // Delay to control frame rate
+        
+        SDL_Delay(DELAY); // Delay to control frame rate
         tick++;
-        if (tick % 10 == 0) {
+        if (tick % TICK_RATE == 0) {
             Crossy.move_obstacles(map, player);
+            tick = 0;
         }
     }
 
