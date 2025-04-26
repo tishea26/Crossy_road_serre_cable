@@ -15,7 +15,7 @@
 // Window dimension constants
 const int WIDTH  = 640;
 const int HEIGHT = 480;
-const int TILE_SIZE = 64; // Size of each tile in pixels
+const int TILE_SIZE = 32; // Size of each tile in pixels
 
 #ifndef TESTING
 
@@ -55,8 +55,10 @@ int main(void) {
     SDL_FreeSurface(playerSurface);
 
     int collision = 0;
+    int widthTiles = WIDTH / TILE_SIZE;
+    int heightTiles = HEIGHT / TILE_SIZE;
     // Initialize Crossy Road core
-    CrossyMap *map = Crossy.create_map(10, 10);
+    CrossyMap *map = Crossy.create_map(heightTiles, widthTiles);
     CrossyPlayer *player = Crossy.create_player(map);
 
     SDL_Event event;
@@ -98,31 +100,54 @@ int main(void) {
         SDL_RenderClear(renderer);
 
         // Render map (basic tiles)
-        for (int y = 0; y < 10; y++) {
-            for (int x = 0; x < 10; x++) {
+        for (int y = 0; y < heightTiles; y++) {
+            for (int x = 0; x < widthTiles; x++) {
                 SDL_Rect tileRect = {TILE_SIZE * x, HEIGHT - y * TILE_SIZE - TILE_SIZE, TILE_SIZE, TILE_SIZE};
                 SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
+                // If the tile is an obstacle
                 if (map->lines[y].current_state[x]){
                     switch (map->lines[y].type) {
                         case CROSSY_STONE:
-                            SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                            SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
                             break;
                         case CROSSY_CAR:
                             SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
                             break;
                         case CROSSY_TRUCK:
-                            SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x80, 0x00, SDL_ALPHA_OPAQUE);
                             break;
                         case CROSSY_LOG:
-                            SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                            SDL_SetRenderDrawColor(renderer, 0x8B, 0x45, 0x13, SDL_ALPHA_OPAQUE);
                             break;
                         case CROSSY_TURTLE:
-                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                            SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
                             break;
                         default:
                             SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
                             break;
                     }
+                } else {
+                    switch (map->lines[y].type) {
+                        case CROSSY_STONE:
+                            SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_CAR:
+                            SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_TRUCK:
+                            SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_LOG:
+                            SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                            break;
+                        case CROSSY_TURTLE:
+                            SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
+                            break;
+                        default:
+                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
+                            break;
+                    }
+                    
                 }
                 SDL_RenderFillRect(renderer, &tileRect); 
                 SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
@@ -138,6 +163,9 @@ int main(void) {
         };
         SDL_RenderCopy(renderer, playerTexture, NULL, &playerRect);
 
+        if (player->current_line == heightTiles - 1) {
+            Crossy.slide_window(map);
+        }
         // Present the rendered frame
         SDL_RenderPresent(renderer);
         SDL_Delay(100); // Delay to control frame rate
