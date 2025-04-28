@@ -1,3 +1,143 @@
 #include "game_utils.h"
+#include "../../core/core.h"
+#include "../../core/map.h"
+#include "../../core/next.h"
+#include "../../core/player.h"
 #include <ncurses.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+void init_game(void){
+    start_color();
+    init_pair(COLOR_PLAYER, COLOR_GREEN, COLOR_BLACK);
+    init_pair(COLOR_OBSTACLE, COLOR_RED, COLOR_BLACK);
+    init_pair(COLOR_RIVER, COLOR_CYAN, COLOR_BLUE);
+    init_pair(COLOR_ROAD, COLOR_BLACK, COLOR_BLACK);
+    init_pair(COLOR_GRASS, COLOR_BLACK, COLOR_GREEN);
+    init_pair(COLOR_END, COLOR_MAGENTA, COLOR_BLACK);
+}
+
+
+void draw_game(CrossyMap *map, CrossyPlayer *player){
+    clear();
+
+    for (int i = 0; i < map->window; i++){
+        for (int j = 0; j < map->line_size; j++){
+            //place cursor at position i, j to draw
+            move(i, j);
+
+            if ((map->lines[i].type == CROSSY_STONE) || (map->lines[i].type == CROSSY_TURTLE)){
+                //Grass zone
+                if (map->lines[i].current_state[j]){
+                    //There's the obstacle
+                    attron(COLOR_PAIR(COLOR_OBSTACLE));
+                    addch('o');
+                    attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                }
+
+                else {
+                    attron(COLOR_PAIR(COLOR_GRASS));
+                    addch(' ');
+                    attroff(COLOR_PAIR(COLOR_GRASS));
+                }
+            }
+
+            else if (map->lines[i].type == CROSSY_CAR || map->lines[i].type == CROSSY_TRUCK){
+                //Road zone
+                if (map->lines[i].current_state[j]){
+                    //There's the obstacle
+                    if (map->lines[i].type == CROSSY_CAR){
+                        //We want to show the direction of the car
+                        if (crossy_type_to_obstacle(map->lines[i].type).speed < 0){
+                            attron(COLOR_PAIR(COLOR_OBSTACLE));
+                            addch('>');
+                            attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                        }
+                        else {
+                            attron(COLOR_PAIR(COLOR_OBSTACLE));
+                            addch('<');
+                            attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                        }
+                    }
+
+                    else {
+                        if (crossy_type_to_obstacle(map->lines[i].type).speed < 0){
+                            attron(COLOR_PAIR(COLOR_OBSTACLE));
+                            addch('>>');
+                            attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                        }
+                        else {
+                            attron(COLOR_PAIR(COLOR_OBSTACLE));
+                            addch('<<');
+                            attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                        }
+                    }
+                }
+
+                else {
+                    attron(COLOR_PAIR(COLOR_ROAD));
+                    addch(' ');
+                    attroff(COLOR_PAIR(COLOR_ROAD));
+                }
+            }
+
+            else if (map->lines[i].type == CROSSY_LOG){
+                //River zone
+                if (map->lines[i].current_state[j]){
+                    attron(COLOR_PAIR(COLOR_OBSTACLE));
+                    addch('=');
+                    attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                }
+                
+                else {
+                    attron(COLOR_PAIR(COLOR_RIVER));
+                    addch('~');
+                    attroff(COLOR_PAIR(COLOR_RIVER));
+                }
+            }
+        }
+    }
+
+    //Draw the player
+    move(player->current_line, player->current_position);
+    attron(COLOR_PAIR(COLOR_PLAYER));
+    addch('@');
+    attroff(COLOR_PAIR(COLOR_PLAYER));
+
+    //Show game info
+    move(HEIGHT + 1, 0);
+    printw("Score: %d", player->score);
+    move(HEIGHT + 2, 0);
+    printw("Press Z, Q, S, D or the arrow keys to move, q to quit.");
+    refresh();
+}
+
+void game_loop(void){
+    int game_over = 0;
+    
+    while(!game_over){
+        game_over = 1;
+    }
+}
+
+void handle_input(void){
+
+}
+
+void game_over_screen(void){
+    clear();
+    mvprintw(HEIGHT/2, WIDTH/2, "Game Over ! Try again next time ;)");
+    mvprintw(HEIGHT/2, WIDTH/2, "Press a key to continue...");
+    refresh();
+    getch();
+}
+
+void win_screen(void){
+    clear();
+    mvprintw(HEIGHT/2, WIDTH/2, "Congratulations ! You finished the level.");
+    mvprintw(HEIGHT/2, WIDTH/2, "Press a key to continue...");
+    refresh();
+    getch();
+}
+
 

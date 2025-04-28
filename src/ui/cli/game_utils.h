@@ -16,21 +16,44 @@
 #ifndef GAME_UTILS_H
 #define GAME_UTILS_H
 
+#define HEIGHT 20
+#define WIDTH 40
+
+#define COLOR_PLAYER 0
+#define COLOR_OBSTACLE 1
+#define COLOR_GRASS 2
+#define COLOR_ROAD 3
+#define COLOR_RIVER 4
+#define COLOR_END 5
+
 /*
 BASE FUNCTIONS - For the game to work
 */
 
 /**
- * @brief Initialisation of the game
+ * @brief Initialisation of the game / Game Menu.
  * @param None
  */
 void init_game(void);
+
+/**
+ * @brief Drawing of the game (map, player) in ncurses window.A_ALTCHARSET
+ * @param map The map of the game
+ * @param player The player of the game
+ */
+void draw_game(CrossyMap *map, CrossyPlayer *player);
 
 /**
  * @brief Start of the game loop
  * @param None
  */
 void game_loop(void);
+
+/**
+ * @brief Input handling
+ * @param None
+ */
+void handle_input(void);
 
 /**
  * @brief Game Over screen when all the lives are consumed
@@ -43,12 +66,6 @@ void game_over_screen(void);
  * @param None
  */
 void win_screen(void);
-
-/**
- * @brief Input handling
- * @param None
- */
-void handle_input(void);
 
 
 /*
