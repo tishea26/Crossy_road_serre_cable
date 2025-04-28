@@ -21,8 +21,11 @@ void init_game(void){
 void draw_game(CrossyMap *map, CrossyPlayer *player){
     clear();
 
-    for (int i = 0; i < map->window; i++){
-        for (int j = 0; j < map->line_size; j++){
+    int window_height = (int)(sizeof(map->lines)/sizeof(int));
+    int window_width = (int)(sizeof(map->lines[0])/sizeof(int));
+
+    for (int i = 0; i < window_height; i++){
+        for (int j = 0; j < window_width; j++){
             //place cursor at position i, j to draw
             move(i, j);
 
@@ -63,12 +66,12 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
                     else {
                         if (crossy_type_to_obstacle(map->lines[i].type).speed < 0){
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
-                            addch('>>');
+                            addch('}');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
                         }
                         else {
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
-                            addch('<<');
+                            addch('{');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
                         }
                     }
@@ -106,7 +109,7 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
 
     //Show game info
     move(HEIGHT + 1, 0);
-    printw("Score: %d", player->score);
+    printw("Score: %d", (int)player->score);
     move(HEIGHT + 2, 0);
     printw("Press Z, Q, S, D or the arrow keys to move, q to quit.");
     refresh();

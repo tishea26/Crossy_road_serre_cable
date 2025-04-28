@@ -19,11 +19,8 @@ int main(void) {
 
     initscr();
     keypad(stdscr, TRUE);
-    curs_set(0);
-    mvprintw(HEIGHT/2, WIDTH/2, "oui");
-
-
-    game_loop();
+    draw_game(map, player);
+    //game_loop();
 
     refresh();
     getch();

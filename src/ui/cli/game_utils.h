@@ -1,6 +1,10 @@
 #include <stdlib.h>
 #include <ncurses.h>
 #include <stdio.h>
+#include "../../core/core.h"
+#include "../../core/map.h"
+#include "../../core/next.h"
+#include "../../core/player.h"
 
 /**
  * @file game_utils.h
