@@ -19,7 +19,66 @@ const int TILE_SIZE = 32; // Size of each tile in pixels
 const int DELAY = 100; // Delay in milliseconds
 const int TICK_RATE = 10; // Number of ticks per second
 
+const int GRASS_TEXTURE = 0;
+const int ROAD_TEXTURE = 1;
+const int WATER_TEXTURE = 2;
+const int STONE_TEXTURE = 3;
+const int CAR_TEXTURE = 4;
+const int TRUCK_TEXTURE = 5;
+const int TURTLE_TEXTURE = 6;
+const int LOG_TEXTURE = 7;
+const int PLAYER_TEXTURE = 8;
+
+
 #ifndef TESTING
+
+int *get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
+    int number = 0;
+    switch (type) {
+        case CROSSY_STONE:
+            number = GRASS_TEXTURE;
+            break;
+        case CROSSY_CAR:
+            number = ROAD_TEXTURE;
+            break;
+        case CROSSY_TRUCK:
+            number = ROAD_TEXTURE;
+            break;
+        case CROSSY_LOG:
+            number = WATER_TEXTURE;
+            break;
+        case CROSSY_TURTLE:
+            number = WATER_TEXTURE;
+            break;
+        default:
+            break;
+    }
+    return number;
+}
+
+int *get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
+    int number = 0;
+    switch (type) {
+        case CROSSY_CAR:
+            number = CAR_TEXTURE;
+            break;
+        case CROSSY_TRUCK:
+            number = TRUCK_TEXTURE;
+            break;
+        case CROSSY_LOG:
+            number = LOG_TEXTURE;
+            break;
+        case CROSSY_TURTLE:
+            number = TURTLE_TEXTURE;
+            break;
+        case CROSSY_STONE:
+            number = STONE_TEXTURE;
+            break;
+        default:
+            break;
+    }
+    return number;
+}
 
 int main(void) {
     if (SDL_Init(SDL_INIT_VIDEO)) {
@@ -49,12 +108,28 @@ int main(void) {
 
     // Load player sprite
     SDL_Surface *playerSurface = IMG_Load("assets/sprite.png");
-    if (!playerSurface) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in player surface init: %s", IMG_GetError());
-        exit(-1);
-    }
     SDL_Texture *playerTexture = SDL_CreateTextureFromSurface(renderer, playerSurface);
     SDL_FreeSurface(playerSurface);
+
+    SDL_Texture *grassTexture = IMG_LoadTexture(renderer, "assets/Grass.png");
+    SDL_Texture *roadTexture = IMG_LoadTexture(renderer, "assets/Road.png");
+    SDL_Texture *waterTexture = IMG_LoadTexture(renderer, "assets/Water.png");
+    SDL_Texture *stoneTexture = IMG_LoadTexture(renderer, "assets/Stone.png");
+    SDL_Texture *carTexture = IMG_LoadTexture(renderer, "assets/Car.png");
+    SDL_Texture *truckTexture = IMG_LoadTexture(renderer, "assets/Truck.png");
+    SDL_Texture *turtleTexture = IMG_LoadTexture(renderer, "assets/Turtle.png");
+    SDL_Texture *logTexture = IMG_LoadTexture(renderer, "assets/Log.png");
+
+    SDL_Texture **textures = malloc(sizeof(SDL_Texture *) * 9);
+    textures[GRASS_TEXTURE] = grassTexture;
+    textures[ROAD_TEXTURE] = roadTexture;
+    textures[WATER_TEXTURE] = waterTexture;
+    textures[STONE_TEXTURE] = stoneTexture;
+    textures[CAR_TEXTURE] = carTexture;
+    textures[TRUCK_TEXTURE] = truckTexture;
+    textures[TURTLE_TEXTURE] = turtleTexture;
+    textures[LOG_TEXTURE] = logTexture;
+    textures[PLAYER_TEXTURE] = playerTexture;
 
     int collision = 0;
     int widthTiles = WIDTH / TILE_SIZE;
@@ -112,30 +187,8 @@ int main(void) {
         for (int y = 0; y < heightTiles; y++) {
             for (int x = 0; x < widthTiles; x++) {
                 SDL_Rect tileRect = {TILE_SIZE * x, HEIGHT - y * TILE_SIZE - TILE_SIZE, TILE_SIZE, TILE_SIZE};
-                SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
-                switch (map->lines[y].type) {
-                    case CROSSY_STONE:
-                        SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_CAR:
-                        SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_TRUCK:
-                        SDL_SetRenderDrawColor(renderer, 0x80, 0x80, 0x80, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_LOG:
-                        SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                        break;
-                    case CROSSY_TURTLE:
-                        SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0xFF, SDL_ALPHA_OPAQUE);
-                        break;
-                    default:
-                        SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                        break;
-                }
-                SDL_RenderFillRect(renderer, &tileRect);
-                SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                SDL_RenderDrawRect(renderer, &tileRect); 
+                int grdTexture = get_ground_texture(map->lines[y].type, renderer);
+                SDL_RenderCopy(renderer, textures[grdTexture], NULL, &tileRect);
             }
         }
 
@@ -148,34 +201,14 @@ int main(void) {
                     CrossyObstacle currObstacle = Crossy.type_to_obstacle(map->lines[y].type);
                     offset *= currObstacle.speed;
                     offset *= (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
-                    switch (map->lines[y].type) {
-                        case CROSSY_STONE:
-                            SDL_SetRenderDrawColor(renderer, 0x50, 0x50, 0x50, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_CAR:
-                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_TRUCK:
-                            SDL_SetRenderDrawColor(renderer, 0xFF, 0x80, 0x00, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_LOG:
-                            SDL_SetRenderDrawColor(renderer, 0x8B, 0x45, 0x13, SDL_ALPHA_OPAQUE);
-                            break;
-                        case CROSSY_TURTLE:
-                            SDL_SetRenderDrawColor(renderer, 0x00, 0xFF, 0x00, SDL_ALPHA_OPAQUE);
-                            break;
-                        default:
-                            SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE);
-                            break;
-                    }
+                    int textureIndex = get_obstacle_texture(map->lines[y].type, renderer);
+                    SDL_Texture *texture = textures[textureIndex];
                     SDL_Rect tileRect = {
                         TILE_SIZE * x + offset,
                         HEIGHT - y * TILE_SIZE - TILE_SIZE,
                         TILE_SIZE, TILE_SIZE
                     };
-                    SDL_RenderFillRect(renderer, &tileRect); 
-                    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE);
-                    SDL_RenderDrawRect(renderer, &tileRect);
+                    SDL_RenderCopy(renderer, texture, NULL, &tileRect);
                 }
             }
         }
