@@ -1,8 +1,8 @@
-#include <stdio.h>
 #include "../../core/core.h"
-#include "../../core/player.h"
 #include "../../core/map.h"
 #include "../../core/obstacle.h"
+#include "../../core/player.h"
+#include <stdio.h>
 
 #if SDL_ROOT_IS_INCLUDED
 #include <SDL.h>
@@ -13,22 +13,25 @@
 #endif
 
 // Window dimension constants
-const int WIDTH  = 640;
-const int HEIGHT = 480;
-const int TILE_SIZE = 32; // Size of each tile in pixels
-const int DELAY = 100; // Delay in milliseconds
-const int TICK_RATE = 10; // Number of ticks per second
+const int WIDTH         = 1000;
+const int HEIGHT        = 1000;
+const int TILE_SIZE     = 45;            // Size of each tile in pixels
+const int TILE_OFFSET_X = TILE_SIZE / 2; // Offset of each tile in pixels (x)
+const int TILE_OFFSET_Y =
+    TILE_OFFSET_X / 2; // Offset of each tile in pixels (y)
 
-const int GRASS_TEXTURE = 0;
-const int ROAD_TEXTURE = 1;
-const int WATER_TEXTURE = 2;
-const int STONE_TEXTURE = 3;
-const int CAR_TEXTURE = 4;
-const int TRUCK_TEXTURE = 5;
+const int DELAY     = 100; // Delay in milliseconds
+const int TICK_RATE = 10;  // Number of ticks per second
+
+const int GRASS_TEXTURE  = 0;
+const int ROAD_TEXTURE   = 1;
+const int WATER_TEXTURE  = 2;
+const int STONE_TEXTURE  = 3;
+const int CAR_TEXTURE    = 4;
+const int TRUCK_TEXTURE  = 5;
 const int TURTLE_TEXTURE = 6;
-const int LOG_TEXTURE = 7;
+const int LOG_TEXTURE    = 7;
 const int PLAYER_TEXTURE = 8;
-
 
 #ifndef TESTING
 
@@ -82,65 +85,72 @@ int *get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
 
 int main(void) {
     if (SDL_Init(SDL_INIT_VIDEO)) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in init: %s", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in init: %s",
+                     SDL_GetError());
         exit(-1);
     }
     atexit(SDL_Quit);
 
     if (IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in image init: %s", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in image init: %s",
+                     IMG_GetError());
         exit(-1);
     }
     atexit(IMG_Quit);
 
-    SDL_Window *window = SDL_CreateWindow("Crossy Road Prototype", SDL_WINDOWPOS_CENTERED,
-                                          SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, SDL_WINDOW_SHOWN);
+    SDL_Window *window = SDL_CreateWindow(
+        "Crossy Road Prototype", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        WIDTH, HEIGHT, SDL_WINDOW_SHOWN);
     if (!window) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in window init: %s", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in window init: %s",
+                     SDL_GetError());
         exit(-1);
     }
 
-    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    SDL_Renderer *renderer =
+        SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
     if (!renderer) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in renderer init: %s", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in renderer init: %s",
+                     SDL_GetError());
         exit(-1);
     }
 
     // Load player sprite
     SDL_Surface *playerSurface = IMG_Load("assets/sprite.png");
-    SDL_Texture *playerTexture = SDL_CreateTextureFromSurface(renderer, playerSurface);
+    SDL_Texture *playerTexture =
+        SDL_CreateTextureFromSurface(renderer, playerSurface);
     SDL_FreeSurface(playerSurface);
 
-    SDL_Texture *grassTexture = IMG_LoadTexture(renderer, "assets/Grass.png");
-    SDL_Texture *roadTexture = IMG_LoadTexture(renderer, "assets/Road.png");
-    SDL_Texture *waterTexture = IMG_LoadTexture(renderer, "assets/Water.png");
-    SDL_Texture *stoneTexture = IMG_LoadTexture(renderer, "assets/Stone.png");
-    SDL_Texture *carTexture = IMG_LoadTexture(renderer, "assets/Car.png");
-    SDL_Texture *truckTexture = IMG_LoadTexture(renderer, "assets/Truck.png");
-    SDL_Texture *turtleTexture = IMG_LoadTexture(renderer, "assets/Turtle.png");
-    SDL_Texture *logTexture = IMG_LoadTexture(renderer, "assets/Log.png");
+    SDL_Texture *grassTexture  = IMG_LoadTexture(renderer, "assets/Grass.png");
+    SDL_Texture *roadTexture   = IMG_LoadTexture(renderer, "assets/Road.png");
+    SDL_Texture *waterTexture  = IMG_LoadTexture(renderer, "assets/Sea.png");
+    SDL_Texture *stoneTexture  = IMG_LoadTexture(renderer, "assets/Rock.png");
+    SDL_Texture *carTexture    = IMG_LoadTexture(renderer, "assets/Car.png");
+    SDL_Texture *truckTexture  = IMG_LoadTexture(renderer, "assets/Truck.png");
+    SDL_Texture *turtleTexture = IMG_LoadTexture(renderer, "assets/TurtleLittle.png");
+    SDL_Texture *logTexture    = IMG_LoadTexture(renderer, "assets/LogLittle.png");
 
-    SDL_Texture **textures = malloc(sizeof(SDL_Texture *) * 9);
-    textures[GRASS_TEXTURE] = grassTexture;
-    textures[ROAD_TEXTURE] = roadTexture;
-    textures[WATER_TEXTURE] = waterTexture;
-    textures[STONE_TEXTURE] = stoneTexture;
-    textures[CAR_TEXTURE] = carTexture;
-    textures[TRUCK_TEXTURE] = truckTexture;
+    SDL_Texture **textures   = malloc(sizeof(SDL_Texture *) * 9);
+    textures[GRASS_TEXTURE]  = grassTexture;
+    textures[ROAD_TEXTURE]   = roadTexture;
+    textures[WATER_TEXTURE]  = waterTexture;
+    textures[STONE_TEXTURE]  = stoneTexture;
+    textures[CAR_TEXTURE]    = carTexture;
+    textures[TRUCK_TEXTURE]  = truckTexture;
     textures[TURTLE_TEXTURE] = turtleTexture;
-    textures[LOG_TEXTURE] = logTexture;
+    textures[LOG_TEXTURE]    = logTexture;
     textures[PLAYER_TEXTURE] = playerTexture;
 
-    int collision = 0;
-    int widthTiles = WIDTH / TILE_SIZE;
+    int collision   = 0;
+    int widthTiles  = WIDTH / TILE_SIZE;
     int heightTiles = HEIGHT / TILE_SIZE;
     // Initialize Crossy Road core
-    CrossyMap *map = Crossy.create_map(heightTiles, widthTiles);
+    CrossyMap    *map    = Crossy.create_map(heightTiles, widthTiles);
     CrossyPlayer *player = Crossy.create_player(map);
 
     SDL_Event event;
-    int running = 1;
-    int tick = 0;
+    int       running = 1;
+    int       tick    = 0;
     while (running) {
         // Handle events
         while (SDL_PollEvent(&event)) {
@@ -160,7 +170,8 @@ int main(void) {
                             Crossy.move_player(map, player, CROSSY_PLAYER_LEFT);
                             break;
                         case SDLK_RIGHT:
-                            Crossy.move_player(map, player, CROSSY_PLAYER_RIGHT);
+                            Crossy.move_player(map, player,
+                                               CROSSY_PLAYER_RIGHT);
                             break;
                     }
                     break;
@@ -184,51 +195,77 @@ int main(void) {
         SDL_RenderClear(renderer);
 
         // Render map (basic tiles)
-        for (int y = 0; y < heightTiles; y++) {
+        for (int y = heightTiles - 1; y >= 0; y--) {
             for (int x = 0; x < widthTiles; x++) {
-                SDL_Rect tileRect = {TILE_SIZE * x, HEIGHT - y * TILE_SIZE - TILE_SIZE, TILE_SIZE, TILE_SIZE};
-                int grdTexture = get_ground_texture(map->lines[y].type, renderer);
+                SDL_Rect tileRect = {x * TILE_OFFSET_X + (TILE_OFFSET_X * y),
+                                     HEIGHT / 2 - y * TILE_OFFSET_Y +
+                                         (TILE_OFFSET_Y * x),
+                                     TILE_SIZE, TILE_SIZE};
+                int      grdTexture =
+                    get_ground_texture(map->lines[y].type, renderer);
                 SDL_RenderCopy(renderer, textures[grdTexture], NULL, &tileRect);
             }
         }
 
-        for (int y = 0; y < heightTiles; y++) {
+        for (int y = heightTiles - 1; y >= 0; y--) {
             for (int x = 0; x < widthTiles; x++) {
                 // If the tile is an obstacle
-                if (map->lines[y].current_state[x]){
-                    int offset = 0;
-                    offset = TILE_SIZE / TICK_RATE * tick;
-                    CrossyObstacle currObstacle = Crossy.type_to_obstacle(map->lines[y].type);
+                if (map->lines[y].current_state[x]) {
+                    CrossyObstacle currObstacle =
+                        Crossy.type_to_obstacle(map->lines[y].type);
+                    int offset = (TILE_OFFSET_X * tick) / TICK_RATE;
                     offset *= currObstacle.speed;
-                    offset *= (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
-                    int textureIndex = get_obstacle_texture(map->lines[y].type, renderer);
-                    SDL_Texture *texture = textures[textureIndex];
-                    SDL_Rect tileRect = {
-                        TILE_SIZE * x + offset,
-                        HEIGHT - y * TILE_SIZE - TILE_SIZE,
-                        TILE_SIZE, TILE_SIZE
-                    };
+                    offset *=
+                        (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
+                    int textureIndex =
+                        get_obstacle_texture(map->lines[y].type, renderer);
+                    SDL_Texture *texture  = textures[textureIndex];
+                    SDL_Rect     tileRect = {
+                        x * TILE_OFFSET_X + (TILE_OFFSET_X * y) + offset,
+                        HEIGHT / 2 - y * TILE_OFFSET_Y + (TILE_OFFSET_Y * x) -
+                            TILE_OFFSET_X + offset / 2,
+                        TILE_SIZE, TILE_SIZE};
+
                     SDL_RenderCopy(renderer, texture, NULL, &tileRect);
+                }
+                if (player->current_position == x &&
+                    player->current_line == y) {
+
+                    int                playerObstacleOffset = 0;
+                    CrossyObstacleType playerObstacleType =
+                        map->lines[player->current_line].type;
+                    if (playerObstacleType == CROSSY_TURTLE ||
+                        playerObstacleType == CROSSY_LOG) {
+                        playerObstacleOffset = TILE_SIZE / TICK_RATE * tick;
+                        playerObstacleOffset *=
+                            Crossy
+                                .type_to_obstacle(
+                                    map->lines[player->current_line].type)
+                                .speed;
+                        playerObstacleOffset *=
+                            (Crossy
+                                 .type_to_obstacle(
+                                     map->lines[player->current_line].type)
+                                 .direction == CROSSY_MOVE_LEFT)
+                                ? -1
+                                : 1;
+                    }
+                    // Render player
+                    SDL_Rect playerRect = {
+                        player->current_position * TILE_OFFSET_X +
+                            (TILE_OFFSET_X * player->current_line) +
+                            playerObstacleOffset,
+                        HEIGHT / 2 - player->current_line * TILE_OFFSET_Y +
+                            (TILE_OFFSET_Y * player->current_position) -
+                            TILE_OFFSET_X,
+                        TILE_SIZE, TILE_SIZE};
+                    SDL_RenderCopy(renderer, playerTexture, NULL, &playerRect);
                 }
             }
         }
-        int playerObstacleOffset = 0;
-        CrossyObstacleType playerObstacleType = map->lines[player->current_line].type;
-        if (playerObstacleType == CROSSY_TURTLE || playerObstacleType == CROSSY_LOG) {
-            playerObstacleOffset = TILE_SIZE / TICK_RATE * tick;
-            playerObstacleOffset *= Crossy.type_to_obstacle(map->lines[player->current_line].type).speed;
-            playerObstacleOffset *= (Crossy.type_to_obstacle(map->lines[player->current_line].type).direction == CROSSY_MOVE_LEFT) ? -1 : 1;
-        }
-        // Render player
-        SDL_Rect playerRect = {
-            TILE_SIZE * player->current_position + playerObstacleOffset,
-            HEIGHT - player->current_line * TILE_SIZE - TILE_SIZE,
-            TILE_SIZE, TILE_SIZE
-        };
-        SDL_RenderCopy(renderer, playerTexture, NULL, &playerRect);
         // Present the rendered frame
         SDL_RenderPresent(renderer);
-        
+
         SDL_Delay(DELAY); // Delay to control frame rate
         tick++;
         if (tick % TICK_RATE == 0) {
