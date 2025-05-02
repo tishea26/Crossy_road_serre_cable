@@ -106,6 +106,7 @@ int main(void) {
         exit(-1);
     }
 
+    
     // Load player sprite
     SDL_Surface *playerSurface = IMG_Load("assets/sprite.png");
     SDL_Texture *playerTexture = SDL_CreateTextureFromSurface(renderer, playerSurface);
