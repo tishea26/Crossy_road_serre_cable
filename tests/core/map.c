@@ -8,13 +8,13 @@
 describe(map) {
     it("should create and destroy map") {
         // Create a map
-        size_t     window    = 10;
-        size_t     line_size = 20;
-        CrossyMap *map       = crossy_create_map(window, line_size);
+        size_t     window_size = 10;
+        size_t     line_size   = 20;
+        CrossyMap *map         = crossy_create_map(window_size, line_size);
 
         // Verify map properties
         assertneq(map, NULL);
-        asserteq(map->window_size, window);
+        asserteq(map->window_size, window_size);
         asserteq(map->line_size, line_size);
         assertneq(map->lines, NULL);
 

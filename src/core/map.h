@@ -60,10 +60,12 @@ typedef struct CrossyMap {
 
 /**
  * @brief Create a map with the specified window size
- * @param window Size of the sliding window
+ * @param window_size Size of the sliding window
+ * @param line_size Size of the lines
+ * @note The map is initialized with random obstacles
  * @return Newly created Map
  */
-CrossyMap *crossy_create_map(size_t window, size_t line_size);
+CrossyMap *crossy_create_map(size_t window_size, size_t line_size);
 
 /**
  * @brief Free all resources associated with the map

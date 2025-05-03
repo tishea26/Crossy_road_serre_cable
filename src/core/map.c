@@ -63,7 +63,6 @@ static CrossyLine crossy_generate_line_with_type(size_t size,
 void crossy_destroy_line(CrossyLine line) {
     if (line.current_state != NULL) {
         free(line.current_state);
-        line.current_state = NULL;
     }
 }
 
@@ -174,7 +173,6 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
 /**
  * MAP MANAGEMENT
  */
-
 CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
     CrossyMap *map = malloc(sizeof(CrossyMap));
     if (map == NULL) {
@@ -210,7 +208,7 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
     size_t window_offset = 0;
     while (window_offset < window_size) {
         // Batch size for this iteration
-        size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
+        size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
         // Make sure the batch size does not exceed the window size
         batch_size = (window_offset + batch_size > window_size)
                          ? window_size - window_offset
@@ -254,11 +252,12 @@ void crossy_destroy_map(CrossyMap *map) {
         return;
     }
 
-    size_t total_lines = map->window_size + CROSSY_MAX_BATCH_SIZE;
+    size_t total_lines = map->window_size + map->remaining_lines;
 
     if (map->lines != NULL) {
         for (size_t i = 0; i < total_lines; i++) {
             crossy_destroy_line(map->lines[i]);
+            map->lines[i].current_state = NULL;
         }
 
         // Free the lines array
@@ -357,7 +356,7 @@ void crossy_slide_window(CrossyMap *map) {
         return;
 
     // Generating new lines
-    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
+    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
     batch_size =
         (map->window_size < batch_size) ? map->window_size : batch_size;
 

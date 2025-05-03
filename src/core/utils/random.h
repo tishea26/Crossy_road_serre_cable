@@ -2,9 +2,9 @@
 #define CROSSY_CORE_UTILS_RANDOM_H
 
 /**
- * @brief Generate a random integer between start and end (excluded)
+ * @brief Generate a random integer between start and end (included)
  * @param start The minimum value (included)
- * @param end The maximum value (excluded)
+ * @param end The maximum value (included)
  * @return Random integer between start and end
  *
  */
