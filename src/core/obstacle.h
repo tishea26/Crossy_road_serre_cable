@@ -44,8 +44,11 @@ typedef struct CrossyObstacle {
     CrossyObstacleType type;
     /* Moving direction of the obstacle */
     CrossyObstacleMovement direction;
-    /* Moving speed of the obstacle */
-    size_t speed;
+    /*
+    The number of ticks before the obstacle move by one cell.
+    This value is ignored if `CrossyObstacle.direction == CROSSY_NO_MOVE`
+    */
+    size_t tick_interval;
     /* If inverted, the collision effect of the obstacle is inverted and instead
      * the player needs to be on top of the obstacle for the collision effect
      * not to fail. */

@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "core/map.h"
 #include "core/player.h"
@@ -23,7 +24,9 @@ describe(player) {
 
         // Clean up
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should handle null player in destroy function") {
@@ -75,7 +78,9 @@ describe(player) {
         asserteq(player->current_position, current_pos);
 
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should handle boundary conditions when moving") {
@@ -106,7 +111,9 @@ describe(player) {
         asserteq(player->current_position, line_size - 1); // Should not change
 
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should detect collisions correctly") {
@@ -143,7 +150,9 @@ describe(player) {
         asserteq(crossy_colliding(map, player), false);
 
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should handle null parameters") {
@@ -166,6 +175,8 @@ describe(player) {
         crossy_move_player(map, NULL, CROSSY_PLAYER_UP);
 
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 }
