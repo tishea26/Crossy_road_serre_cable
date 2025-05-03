@@ -319,6 +319,16 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
 }
 
 void crossy_slide_window(CrossyMap *map) {
+    if (map == NULL) {
+        return;
+    }
+
+    // Moving down one line
+    crossy_destroy_line(map->lines[0]);
+    for (size_t i = 0; i < map->window_size + CROSSY_MAX_BATCH_SIZE - 2; i++) {
+        map->lines[i] = map->lines[i + 1];
+    }
+
     // Decreasing the current batch
     map->remaining_lines--;
     // If the current batch is not empty, we just move down the lines
@@ -336,28 +346,10 @@ void crossy_slide_window(CrossyMap *map) {
     // and reset the current batch to the batch size
     map->remaining_lines = batch_size;
 
-    // Freeing the lines
-    for (size_t i = 0; i < batch_size; i++) {
-        crossy_destroy_line(map->lines[i]);
-    }
-
-    // Moving the lines down
-    for (size_t i = 0; i < map->window_size - batch_size; i++) {
-        map->lines[i] = map->lines[i + batch_size];
-    }
-
     // For each line in the batch, create a new line with the same type
-    CrossyObstacleType batch_type    = crossy_random_obstacle_type();
-    size_t             window_offset = map->window_size - batch_size;
-    for (size_t j = 0; j < batch_size; j++) {
-        size_t index = window_offset + j;
-
-        // Make sure index is within bounds
-        if (index >= map->window_size) {
-            // (should not happen, but just in case)
-            break;
-        }
-
+    CrossyObstacleType batch_type = crossy_random_obstacle_type();
+    for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
+        size_t index = map->window_size + batch_line;
         // Don't need to free `map->lines[index]` here, because the lines moved
         // down and are still in use
         map->lines[index] =
