@@ -99,6 +99,8 @@ void playGame(SDL_Renderer *renderer) {
     SDL_Event event;
     int       running = 1;
     int       tick    = 0;
+    int tickAnimation = 0;
+    printf("Tick animation: %d\n", tickAnimation);
     while (running) {
         // Handle events
         while (SDL_PollEvent(&event)) {
@@ -132,9 +134,8 @@ void playGame(SDL_Renderer *renderer) {
         if (player->current_line == HEIGHT / TILE_SIZE) {
             Crossy.slide_window(map);
             Crossy.slide_window(map);
-            Crossy.slide_window(map);
-            Crossy.slide_window(map);
-            player->current_line = player->current_line - 4;
+            Crossy.move_player(map, player, CROSSY_PLAYER_DOWN);
+            Crossy.move_player(map, player, CROSSY_PLAYER_DOWN);
         }
         if (Crossy.colliding(map, player)) {
             // Handle collision
@@ -163,12 +164,14 @@ void playGame(SDL_Renderer *renderer) {
             for (int x = 0; x < WIDTH_TILES; x++) {
                 // If the tile is an obstacle
                 if (map->lines[y].current_state[x]) {
+                    int offset = 0;
                     CrossyObstacle currObstacle =
                         Crossy.type_to_obstacle(map->lines[y].type);
-                    int offset = (TILE_OFFSET_X * tick) / TICK_RATE;
-                    offset *= currObstacle.tick_interval / 3;
-                    offset *=
-                        (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
+                    if (currObstacle.tick_interval != 0) {
+                        offset = (TILE_OFFSET_X * tickAnimation / currObstacle.tick_interval) / TICK_RATE;
+                        offset *= 
+                            (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
+                    }
                     int textureIndex =
                         get_obstacle_texture(map->lines[y].type, renderer);
                     SDL_Texture *texture  = textures[textureIndex];
@@ -190,7 +193,7 @@ void playGame(SDL_Renderer *renderer) {
                     // Si l'obstacle est un obstacle mobile (Log ou Turtle)
                     if (playerObstacleType == CROSSY_TURTLE || playerObstacleType == CROSSY_LOG) {
                         playerObstacleOffset = (TILE_OFFSET_X * tick) / TICK_RATE;
-                        playerObstacleOffset *= Crossy.type_to_obstacle(map->lines[player->current_line].type).tick_interval / 3;
+                        playerObstacleOffset *= Crossy.type_to_obstacle(map->lines[player->current_line].type).tick_interval / TICK_RATE;
                         playerObstacleOffset *= 
                         (Crossy.type_to_obstacle(map->lines[player->current_line].type).direction 
                         == CROSSY_MOVE_LEFT) ? -1 : 1;
@@ -216,7 +219,10 @@ void playGame(SDL_Renderer *renderer) {
         tick++;
         if (tick % TICK_RATE == 0) {
             Crossy.move_obstacles(map, player);
-            tick = 0;
+        }
+        tickAnimation++;
+        if (tickAnimation >= map->max_tick) {
+            tickAnimation = 0;
         }
     }
 
