@@ -73,15 +73,18 @@ void crossy_destroy_line(CrossyLine line) {
  * @note The caller is responsible for freeing the returned line
  */
 static CrossyLine crossy_copy_line(size_t size, CrossyLine line) {
-    CrossyLine copy    = {.type = line.type, .current_state = NULL};
-    copy.current_state = malloc(sizeof(bool) * size);
-    if (!copy.current_state) {
-        // TODO(anise): Handle memory allocation failure
-        exit(EXIT_FAILURE);
+    CrossyLine copy = {.type = line.type, .current_state = NULL};
+    if (line.current_state != NULL) {
+        copy.current_state = malloc(sizeof(bool) * size);
+        if (!copy.current_state) {
+            // TODO(anise): Handle memory allocation failure
+            exit(EXIT_FAILURE);
+        }
+        for (size_t i = 0; i < size; i++) {
+            copy.current_state[i] = line.current_state[i];
+        }
     }
-    for (size_t i = 0; i < size; i++) {
-        copy.current_state[i] = line.current_state[i];
-    }
+
     return copy;
 }
 
@@ -290,8 +293,15 @@ CrossyMap *crossy_copy_map(CrossyMap *map) {
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-    for (size_t i = 0; i < number_of_lines; i++) {
+    for (size_t i = 0; i < map->window_size + map->remaining_lines; i++) {
         copy->lines[i] = crossy_copy_line(map->line_size, map->lines[i]);
+    }
+
+    for (size_t i = map->window_size + map->remaining_lines;
+         i < number_of_lines; i++) {
+        // Undefined behavior => The user should not use those lines
+        copy->lines[i] =
+            (CrossyLine){.type = CROSSY_STONE, .current_state = NULL};
     }
 
     return copy;

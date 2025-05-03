@@ -294,7 +294,7 @@ describe(map) {
         asserteq(copy->remaining_lines, map->remaining_lines);
         asserteq(copy->line_size, map->line_size);
 
-        for (size_t i = 0; i < window + CROSSY_MAX_BATCH_SIZE - 1; i++) {
+        for (size_t i = 0; i < window; i++) {
             asserteq(copy->lines[i].type, map->lines[i].type);
         }
 
