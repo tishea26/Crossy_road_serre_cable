@@ -14,6 +14,8 @@
 // This is the maximum number of lines that can be generated in a single batch
 // of obstacles
 #define CROSSY_MAX_BATCH_SIZE 3
+// This is the maximum speed of the obstacles in blocks per second
+#define CROSSY_MAX_SPEED 3
 
 #include <stddef.h>
 
@@ -45,19 +47,25 @@ typedef struct CrossyMap {
     /* Number of remaining lines before creating another batch of obstacles */
     size_t remaining_lines;
     /* Size of the sliding window */
-    size_t window;
+    size_t window_size;
     /* Line size */
     size_t line_size;
     /* The actual lines data */
     CrossyLine *lines;
+    /* Current tick */
+    unsigned int tick;
+    /* The maximum value of the tick before getting reset */
+    unsigned int max_tick;
 } CrossyMap;
 
 /**
  * @brief Create a map with the specified window size
- * @param window Size of the sliding window
+ * @param window_size Size of the sliding window
+ * @param line_size Size of the lines
+ * @note The map is initialized with random obstacles
  * @return Newly created Map
  */
-CrossyMap *crossy_create_map(size_t window, size_t line_size);
+CrossyMap *crossy_create_map(size_t window_size, size_t line_size);
 
 /**
  * @brief Free all resources associated with the map

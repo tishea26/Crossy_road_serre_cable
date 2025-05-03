@@ -16,7 +16,7 @@ describe(obstacle) {
         CrossyObstacle stone = crossy_type_to_obstacle(CROSSY_STONE);
         asserteq(stone.type, CROSSY_STONE);
         asserteq(stone.direction, CROSSY_NO_MOVE);
-        asserteq(stone.speed, 0);
+        asserteq(stone.tick_interval, 0);
         asserteq(stone.inverted, false);
         asserteq(stone.blocking, true);
 
@@ -24,7 +24,7 @@ describe(obstacle) {
         asserteq(car.type, CROSSY_CAR);
         assert(car.direction == CROSSY_MOVE_LEFT ||
                car.direction == CROSSY_MOVE_RIGHT);
-        assert(car.speed > 0);
+        assert(car.tick_interval > 0);
         asserteq(car.inverted, false);
         asserteq(car.blocking, false);
 
@@ -32,7 +32,7 @@ describe(obstacle) {
         asserteq(truck.type, CROSSY_TRUCK);
         assert(truck.direction == CROSSY_MOVE_LEFT ||
                truck.direction == CROSSY_MOVE_RIGHT);
-        assert(truck.speed > 0);
+        assert(truck.tick_interval > 0);
         asserteq(truck.inverted, false);
         asserteq(truck.blocking, false);
 
@@ -40,7 +40,7 @@ describe(obstacle) {
         asserteq(log.type, CROSSY_LOG);
         assert(log.direction == CROSSY_MOVE_LEFT ||
                log.direction == CROSSY_MOVE_RIGHT);
-        assert(log.speed > 0);
+        assert(log.tick_interval > 0);
         asserteq(log.inverted, true);
         asserteq(log.blocking, false);
 
@@ -48,7 +48,7 @@ describe(obstacle) {
         asserteq(turtle.type, CROSSY_TURTLE);
         assert(turtle.direction == CROSSY_MOVE_LEFT ||
                turtle.direction == CROSSY_MOVE_RIGHT);
-        assert(turtle.speed > 0);
+        assert(turtle.tick_interval > 0);
         asserteq(turtle.inverted, true);
         asserteq(turtle.blocking, false);
     };
@@ -60,7 +60,7 @@ describe(obstacle) {
 
         // Verify that it returns a default value equivalent to CROSSY_STONE
         asserteq(invalid.direction, CROSSY_NO_MOVE);
-        asserteq(invalid.speed, 0);
+        asserteq(invalid.tick_interval, 0);
         asserteq(invalid.blocking, true);
     };
 }
