@@ -1,5 +1,5 @@
 #include <stdbool.h>
-#include <stddef.h>
+#include <stdlib.h>
 
 #include "map.h"
 #include "utils/stack.h"
@@ -66,6 +66,7 @@ static void crossy_generate_line_permutations(
         // Free the current map since the recursive call makes its own
         // copies
         crossy_destroy_map(current_map);
+        current_map = NULL;
     }
 }
 
@@ -133,6 +134,7 @@ CrossyMapStack *crossy_generate_next_maps(CrossyMap *map, CrossyPlayer *player,
             if (slided_with_type == NULL) {
                 // TODO(anise): Handle memory allocation failure
                 crossy_destroy_map(slided);
+                slided = NULL;
                 return stack;
             }
 
@@ -147,10 +149,14 @@ CrossyMapStack *crossy_generate_next_maps(CrossyMap *map, CrossyPlayer *player,
 
             // Free the template map as we're done with it
             crossy_destroy_map(slided_with_type);
+            free(slided_with_type);
+            slided_with_type = NULL;
         }
 
         // Free the slided map as we're done with it
         crossy_destroy_map(slided);
+        free(slided);
+        slided = NULL;
     }
     return stack;
 }

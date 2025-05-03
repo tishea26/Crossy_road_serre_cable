@@ -60,7 +60,12 @@ static CrossyLine crossy_generate_line_with_type(size_t size,
     return line;
 }
 
-void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
+void crossy_destroy_line(CrossyLine line) {
+    if (line.current_state != NULL) {
+        free(line.current_state);
+        line.current_state = NULL;
+    }
+}
 
 /**
  * @brief Copy the line
@@ -249,11 +254,18 @@ void crossy_destroy_map(CrossyMap *map) {
         return;
     }
 
-    for (size_t i = 0; i < map->window_size + CROSSY_MAX_BATCH_SIZE - 1; i++) {
-        crossy_destroy_line(map->lines[i]);
-    }
+    size_t total_lines = map->window_size + CROSSY_MAX_BATCH_SIZE;
 
-    free(map->lines);
+    if (map->lines != NULL) {
+        for (size_t i = 0; i < total_lines; i++) {
+            crossy_destroy_line(map->lines[i]);
+        }
+
+        // Free the lines array
+        free(map->lines);
+        map->lines = NULL;
+    }
+    // Free the map itself
     free(map);
 }
 

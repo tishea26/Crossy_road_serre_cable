@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "core/map.h"
 #include "core/player.h"
@@ -28,6 +29,7 @@ describe(map) {
         // Destroy the map and ensure no memory leaks
         // (leaving this to asan or valgrind)
         crossy_destroy_map(map);
+        map = NULL; // Avoid dangling pointer
     }
 
     it("should create map with minimum parameters") {
@@ -47,6 +49,7 @@ describe(map) {
         }
 
         crossy_destroy_map(map);
+        map = NULL; // Avoid dangling pointer
     }
 
     it("should handle null map in destroy function") {
@@ -85,6 +88,7 @@ describe(map) {
         }
 
         crossy_destroy_map(map);
+        map = NULL; // Avoid dangling pointer
     }
 
     it("should move obstacles correctly") {
@@ -123,8 +127,8 @@ describe(map) {
         }
 
         // Clean up
-        crossy_destroy_player(player);
         crossy_destroy_map(map);
+        map = NULL; // Avoid dangling pointer
 
         // Test with moving obstacles
         map    = crossy_create_map(window, line_size);
@@ -174,7 +178,9 @@ describe(map) {
                 break;
         }
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should handle obstacles moving player") {
@@ -204,17 +210,25 @@ describe(map) {
         // Reset tick to ensure movement happens
         map->tick = 0;
 
-        crossy_move_obstacles(map, player);
+        // Move obstacles
+        bool result = crossy_move_obstacles(map, player);
 
-        // Verify player moved
-        if (direction == CROSSY_MOVE_LEFT) {
-            asserteq(player->current_position, 4);
-        } else if (direction == CROSSY_MOVE_RIGHT) {
-            asserteq(player->current_position, 6);
+        // Check result is not true (player should stay in bounds)
+        asserteq(result, false);
+
+        // Verify player moved with the obstacle
+        if (direction == CROSSY_MOVE_LEFT && player->current_position > 0) {
+            asserteq(player->current_position, 4); // Moved left from 5 to 4
+        } else if (direction == CROSSY_MOVE_RIGHT &&
+                   player->current_position < line_size - 1) {
+            asserteq(player->current_position, 6); // Moved right from 5 to 6
         }
 
+        // Clean up in the correct order
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should handle obstacles moving player out of bounds") {
@@ -256,7 +270,9 @@ describe(map) {
         asserteq(result, true);
 
         crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should copy map correctly") {
@@ -291,7 +307,9 @@ describe(map) {
         asserteq(copy->lines[2].current_state[3], false);
 
         crossy_destroy_map(copy);
+        copy = NULL;
         crossy_destroy_map(map);
+        map = NULL;
     }
 
     it("should handle null map in copy function") {
