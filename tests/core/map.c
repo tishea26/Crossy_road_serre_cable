@@ -130,6 +130,8 @@ describe(map) {
         // Clean up
         crossy_destroy_map(map);
         map = NULL; // Avoid dangling pointer
+        crossy_destroy_player(player);
+        player = NULL;
 
         // Test with moving obstacles
         map    = crossy_create_map(window, line_size);
