@@ -257,7 +257,7 @@ clean:
 clean/all: clean
 	@echo "$(BOLD)🧹 Performing deep clean...$(SGR0)"
 	$(SILENT)rm -rf $(BIN_DIR)
-	$(SILENT)rm -rf $(DOC_DIR)
+	$(SILENT)rm -rf $(DOC_DIR)/out
 
 # Linting commands
 .PHONY: lint lint/tests

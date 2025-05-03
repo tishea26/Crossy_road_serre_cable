@@ -9,7 +9,6 @@
   - [Destroying the map](#destroying-the-map)
   - [Obstacles](#obstacles)
     - [Speed](#speed)
-    - [Collision](#collision)
 
 ## Lines
 
@@ -75,5 +74,3 @@ The actual details of the obstacle needs to be retrieved by the `crossy_type_to_
 The `CrossyMap` keeps a tick counter that is incremented at each frame, and the speed of the obstacles is calculated based on this tick counter.
 
 An obstacle has a `tick_interval` attribute, which is the number of ticks between each movement of the obstacle.
-
-#### Collision
