@@ -13,12 +13,12 @@ describe(map) {
 
         // Verify map properties
         assertneq(map, NULL);
-        asserteq(map->window, window);
+        asserteq(map->window_size, window);
         asserteq(map->line_size, line_size);
         assertneq(map->lines, NULL);
 
         // Check that all lines are initialized
-        for (size_t i = 0; i < map->window; i++) {
+        for (size_t i = 0; i < map->window_size; i++) {
             assertneq(map->lines[i].current_state, NULL);
         }
 
@@ -34,7 +34,7 @@ describe(map) {
         CrossyMap *map       = crossy_create_map(window, line_size);
 
         assertneq(map, NULL);
-        asserteq(map->window, window);
+        asserteq(map->window_size, window);
         asserteq(map->line_size, line_size);
 
         crossy_destroy_map(map);
