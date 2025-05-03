@@ -345,7 +345,7 @@ void crossy_slide_window(CrossyMap *map) {
 
     // Moving down one line
     crossy_destroy_line(map->lines[0]);
-    for (size_t i = 0; i < map->window_size + CROSSY_MAX_BATCH_SIZE - 2; i++) {
+    for (size_t i = 0; i < map->window_size + CROSSY_MAX_BATCH_SIZE - 1; i++) {
         map->lines[i] = map->lines[i + 1];
     }
 

@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 
 #include "core/map.h"
 #include "core/player.h"
@@ -64,8 +65,8 @@ describe(map) {
         CrossyMap *map       = crossy_create_map(window, line_size);
 
         // Store original line types for comparison
-        CrossyObstacleType original_types[window + CROSSY_MAX_BATCH_SIZE];
-        for (size_t i = 0; i < window + CROSSY_MAX_BATCH_SIZE - 1; i++) {
+        CrossyObstacleType original_types[window + map->remaining_lines];
+        for (size_t i = 0; i < window + map->remaining_lines; i++) {
             original_types[i] = map->lines[i].type;
         }
 
@@ -75,7 +76,7 @@ describe(map) {
         crossy_slide_window(map);
 
         // Verify the lines shifted correctly (line 1 becomes line 0, etc.)
-        for (size_t i = 0; i < window + CROSSY_MAX_BATCH_SIZE - 2; i++) {
+        for (size_t i = 0; i < window + map->remaining_lines - 1; i++) {
             asserteq(map->lines[i].type, original_types[i + 1]);
         }
 
