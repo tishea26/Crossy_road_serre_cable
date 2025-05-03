@@ -103,7 +103,7 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
                 line.current_state[0] = false;
                 // If the player is on the line, we need to move it
                 player_out_of_map =
-                    (player != NULL && player->current_position == 0);
+                    (player != NULL && player->current_position <= 0);
             }
             for (size_t i = 1; i < size; i++) {
                 if (line.current_state[i]) {
@@ -129,11 +129,11 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
         case CROSSY_MOVE_RIGHT:
             if (line.current_state[size - 1]) {
                 // Remove the obstacle from the previous position
-                line.current_state[size] = false;
+                line.current_state[size - 1] = false;
                 // The player is out of the map if it was on the obstacle
                 // and the obstacle is moving out of the map
                 player_out_of_map =
-                    (player != NULL && player->current_position == size);
+                    (player != NULL && player->current_position >= size - 1);
             }
             // `int i` is important here, because we want it to be signed
             // to avoid unsigned underflow:
@@ -228,7 +228,7 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
     // displayed, but will be used when the player moves up
 
     // Batch size for this iteration
-    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
+    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
 
     // For each line in the batch, create a new line with the same type
     CrossyObstacleType batch_type = crossy_random_obstacle_type();
@@ -237,6 +237,10 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
         map->lines[index] =
             crossy_generate_line_with_type(map->line_size, .25, batch_type);
     }
+
+    // Initialize remaining_lines with the batch size
+    map->remaining_lines = batch_size;
+
     return map;
 }
 
