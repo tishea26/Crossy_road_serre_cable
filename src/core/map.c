@@ -245,7 +245,7 @@ void crossy_destroy_map(CrossyMap *map) {
         return;
     }
 
-    for (size_t i = 0; i < map->window_size; i++) {
+    for (size_t i = 0; i < map->window_size + CROSSY_MAX_BATCH_SIZE - 1; i++) {
         crossy_destroy_line(map->lines[i]);
     }
 
@@ -263,17 +263,19 @@ CrossyMap *crossy_copy_map(CrossyMap *map) {
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
+    const size_t number_of_lines = map->window_size + CROSSY_MAX_BATCH_SIZE;
+
     copy->window_size     = map->window_size;
     copy->remaining_lines = map->remaining_lines;
     copy->line_size       = map->line_size;
-    copy->lines           = malloc(map->window_size * sizeof(CrossyLine));
+    copy->lines           = malloc(number_of_lines * sizeof(CrossyLine));
 
     if (!copy->lines) {
         free(copy);
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-    for (size_t i = 0; i < map->window_size; i++) {
+    for (size_t i = 0; i < number_of_lines; i++) {
         copy->lines[i] = crossy_copy_line(map->line_size, map->lines[i]);
     }
 
@@ -292,9 +294,12 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
         map->tick = 0;
     }
 
+    // Warning: Here we are only considering `map->window_size` lines
+    // The lines that are not in the window are not updated
+
     // Player management
     // If the player is on an inverted obstacle, we need to move the player
-    // alongside the obstacleƒ
+    // alongside the obstacle
     unsigned int current_line =
         player != NULL ? player->current_line : map->window_size + 1;
     bool player_out_of_map = false;
