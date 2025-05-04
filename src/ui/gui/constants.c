@@ -17,8 +17,8 @@ const int HEIGTH_TILES = HEIGHT / TILE_SIZE * 2;
 const int PLAYER_SIZE_X = TILE_SIZE;
 const int PLAYER_SIZE_Y = TILE_SIZE;
 
-const int DELAY     = 100; // Delay in milliseconds
-const int TICK_RATE = 10;
+const int DELAY     = 1000/40; // Delay in milliseconds
+const int TICK_RATE = 5;
 
 const int GRASS_TEXTURE  = 0;
 const int ROAD_TEXTURE   = 1;

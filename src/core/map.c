@@ -335,7 +335,7 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
 
         // If the obstacle is not moving, we skip it
         if (obstacle.direction == CROSSY_NO_MOVE ||
-            obstacle.tick_interval % map->tick) {
+            map->tick % obstacle.tick_interval) {
             continue;
         }
 
