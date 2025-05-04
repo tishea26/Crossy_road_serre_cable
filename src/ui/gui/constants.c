@@ -18,7 +18,8 @@ const int PLAYER_SIZE_X = TILE_SIZE;
 const int PLAYER_SIZE_Y = TILE_SIZE;
 
 const int DELAY     = 1000/40; // Delay in milliseconds
-const int TICK_RATE = 5;
+const int OBSTACLES_TICK_RATE = 5;
+const int PLAYER_TICK_RATE = 3;
 
 const int GRASS_TEXTURE  = 0;
 const int ROAD_TEXTURE   = 1;

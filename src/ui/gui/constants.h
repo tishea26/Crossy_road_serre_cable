@@ -17,7 +17,8 @@ extern const int PLAYER_SIZE_X;
 extern const int PLAYER_SIZE_Y;
 
 extern const int DELAY;
-extern const int TICK_RATE;
+extern const int OBSTACLES_TICK_RATE;
+extern const int PLAYER_TICK_RATE;
 
 extern const int GRASS_TEXTURE;
 extern const int ROAD_TEXTURE;

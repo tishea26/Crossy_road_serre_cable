@@ -98,7 +98,9 @@ void playGame(SDL_Renderer *renderer) {
 
     SDL_Event event;
     int       running = 1;
-    int       tick    = 0;
+    int       obstacle_current_tick    = 0;
+    int       player_current_tick      = 0;
+    int collideColorFactor = 0;
     while (running) {
         // Handle events
         while (SDL_PollEvent(&event)) {
@@ -135,15 +137,26 @@ void playGame(SDL_Renderer *renderer) {
             Crossy.move_player(map, player, CROSSY_PLAYER_DOWN);
             Crossy.move_player(map, player, CROSSY_PLAYER_DOWN);
         }
-        if (Crossy.colliding(map, player)) {
+        bool playerCollision = Crossy.colliding(map, player);
+        if (playerCollision) {
             // Handle collision
             collision++;
+            collideColorFactor = 10;
             SDL_Log("Collision count: %d", collision);
         }
 
         // Render background
-        SDL_SetRenderDrawColor(renderer, 119, 230, 113, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(renderer);
+        SDL_Rect fillRect = {0, 0, WIDTH, HEIGHT};
+        SDL_SetRenderDrawColor(renderer, 119, 230, 113, SDL_ALPHA_OPAQUE);
+        // Set the color for the collision effect
+        if (collideColorFactor > 0) {
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_ADD);
+            SDL_SetRenderDrawColor(renderer, 255, 0, 0, collideColorFactor);
+            SDL_RenderFillRect(renderer, &fillRect);
+            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+            collideColorFactor--;
+        } 
 
         // Render map (basic tiles)
         for (int y = HEIGTH_TILES - 1; y >= 0; y--) {
@@ -167,7 +180,7 @@ void playGame(SDL_Renderer *renderer) {
                         Crossy.type_to_obstacle(map->lines[y].type);
                     if (currObstacle.tick_interval != 0) {
                         offset = (TILE_OFFSET_X / currObstacle.tick_interval) * (map->tick % currObstacle.tick_interval);
-                        offset +=  (TILE_OFFSET_X / currObstacle.tick_interval)/ TICK_RATE * tick;
+                        offset +=  (TILE_OFFSET_X / currObstacle.tick_interval)/ OBSTACLES_TICK_RATE * obstacle_current_tick;
                         offset *= 
                             (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
                     }
@@ -194,7 +207,7 @@ void playGame(SDL_Renderer *renderer) {
                     // Si l'obstacle est un obstacle mobile (Log ou Turtle)
                     if (playerObstacleType == CROSSY_TURTLE || playerObstacleType == CROSSY_LOG) {
                         playerObstacleOffset = (TILE_OFFSET_X / currObstacle.tick_interval) * (map->tick % currObstacle.tick_interval);
-                        playerObstacleOffset +=  (TILE_OFFSET_X / currObstacle.tick_interval)/ TICK_RATE * tick;
+                        playerObstacleOffset +=  (TILE_OFFSET_X / currObstacle.tick_interval)/ OBSTACLES_TICK_RATE * obstacle_current_tick;
                         playerObstacleOffset *= 
                         (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
                         playerElevation = TILE_OFFSET_Y;
@@ -216,10 +229,14 @@ void playGame(SDL_Renderer *renderer) {
         SDL_RenderPresent(renderer);
 
         SDL_Delay(DELAY); // Delay to control frame rate
-        tick++;
-        if (tick % TICK_RATE == 0) {
+        obstacle_current_tick++;
+        if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
             Crossy.move_obstacles(map, player);
-            tick = 0;
+            obstacle_current_tick = 0;
+        }
+        player_current_tick++;
+        if (player_current_tick % PLAYER_TICK_RATE == 0) {
+            player_current_tick = 0;
         }
     }
 
