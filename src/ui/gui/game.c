@@ -148,13 +148,9 @@ void playGame(SDL_Renderer *renderer) {
         // Render background
         SDL_RenderClear(renderer);
         SDL_Rect fillRect = {0, 0, WIDTH, HEIGHT};
-        SDL_SetRenderDrawColor(renderer, 119, 230, 113, SDL_ALPHA_OPAQUE);
+        SDL_SetRenderDrawColor(renderer, 119 + (collideColorFactor*10), 230, 113, SDL_ALPHA_OPAQUE);
         // Set the color for the collision effect
         if (collideColorFactor > 0) {
-            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_ADD);
-            SDL_SetRenderDrawColor(renderer, 255, 0, 0, collideColorFactor);
-            SDL_RenderFillRect(renderer, &fillRect);
-            SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
             collideColorFactor--;
         } 
 
