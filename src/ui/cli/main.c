@@ -17,6 +17,7 @@ int main(void) {
     CrossyMap *map = crossy_create_map(HEIGHT, WIDTH);
     CrossyPlayer *player = crossy_create_player(map);
 
+	init_game(player);
     initscr();
     keypad(stdscr, TRUE);
     draw_game(map, player);

@@ -36,9 +36,9 @@ BASE FUNCTIONS - For the game to work
 
 /**
  * @brief Initialisation of the game / Game Menu.
- * @param None
+ * @param player player of the game
  */
-void init_game(void);
+void init_game(CrossyPlayer *player);
 
 /**
  * @brief Drawing of the game (map, player) in ncurses window.A_ALTCHARSET
