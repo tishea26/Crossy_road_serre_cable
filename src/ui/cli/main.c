@@ -10,6 +10,8 @@
 #define HEIGHT 20
 #define WIDTH 40
 
+#include "core/core.h"
+
 #ifndef TESTING
 #define TESTING
 
