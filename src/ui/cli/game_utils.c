@@ -128,8 +128,42 @@ void game_loop(void){
     }
 }
 
-void handle_input(void){
+void handle_input(CrossyPlayer *player, CrossyMap *map){
+    int ch = getch();
+    switch(ch){
+        case 'z':
+        case 'Z':
+        case KEY_UP:
+            if(player->current_line > 0){
+                player->current_line--;
+                if(player->current_line == 0){
+                    crossy_slide_window(map);
+                }
+            }
+            break;
 
+        case 'q':
+        case 'Q':
+        case KEY_LEFT:
+            if(player->current_position > 0){
+                player->current_position--;
+            }
+            break;
+
+        case 's':
+        case 'S':
+        case KEY_DOWN:
+            if(player->current_line < HEIGHT - 2){
+                player->current_line++;
+            }
+
+        case 'd':
+        case 'D':
+        case KEY_RIGHT:
+            if(player->current_position < WIDTH - 1){
+                player->current_position++;
+            }
+    }
 }
 
 void game_over_screen(void){
