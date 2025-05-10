@@ -55,9 +55,10 @@ void game_loop(void);
 
 /**
  * @brief Input handling
- * @param None
+ * @param player player of the game
+ * @param map map of the game
  */
-void handle_input(void);
+void handle_input(CrossyPlayer *player, CrossyMap *map);
 
 /**
  * @brief Game Over screen when all the lives are consumed
