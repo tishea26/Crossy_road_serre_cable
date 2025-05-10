@@ -1,5 +1,3 @@
-#define TEST_GAME_UTILS
-
 #include "snow/snow.h"
 #include "../../../src/ui/cli/game_utils.h"
 
