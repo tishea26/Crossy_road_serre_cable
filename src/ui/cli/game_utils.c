@@ -122,7 +122,6 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
 
 void game_loop(void){
     int game_over = 0;
-    
     while(!game_over){
         
     }
@@ -156,6 +155,7 @@ void handle_input(CrossyPlayer *player, CrossyMap *map){
             if(player->current_line < HEIGHT - 2){
                 player->current_line++;
             }
+            break;
 
         case 'd':
         case 'D':
