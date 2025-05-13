@@ -56,7 +56,7 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
                     //There's the obstacle
                     if (map->lines[i].type == CROSSY_CAR){
                         //We want to show the direction of the car
-                        if (crossy_type_to_obstacle(map->lines[i].type).speed < 0){
+                        if (crossy_type_to_obstacle(map->lines[i].type).direction == CROSSY_MOVE_RIGHT){
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('>');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
@@ -69,7 +69,7 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
                     }
 
                     else {
-                        if (crossy_type_to_obstacle(map->lines[i].type).speed < 0){
+                        if (crossy_type_to_obstacle(map->lines[i].type).direction == CROSSY_MOVE_LEFT){
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('}');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));

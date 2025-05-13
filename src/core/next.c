@@ -1,5 +1,5 @@
 #include <stdbool.h>
-#include <stddef.h>
+#include <stdlib.h>
 
 #include "map.h"
 #include "utils/stack.h"
@@ -66,6 +66,7 @@ static void crossy_generate_line_permutations(
         // Free the current map since the recursive call makes its own
         // copies
         crossy_destroy_map(current_map);
+        current_map = NULL;
     }
 }
 
@@ -95,8 +96,8 @@ CrossyMapStack *crossy_generate_next_maps(CrossyMap *map, CrossyPlayer *player,
     }
 
     // Generating new maps
-    size_t max_batch_size = (map->window < CROSSY_MAX_BATCH_SIZE)
-                                ? map->window
+    size_t max_batch_size = (map->window_size < CROSSY_MAX_BATCH_SIZE)
+                                ? map->window_size
                                 : CROSSY_MAX_BATCH_SIZE;
 
     // For each batch size
@@ -115,12 +116,12 @@ CrossyMapStack *crossy_generate_next_maps(CrossyMap *map, CrossyPlayer *player,
         }
 
         // Moving the lines down
-        for (size_t i = 0; i < slided->window - batch_size; i++) {
+        for (size_t i = 0; i < slided->window_size - batch_size; i++) {
             slided->lines[i] = slided->lines[i + batch_size];
         }
 
         // Calculate the window offset (where new lines start)
-        size_t window_offset = slided->window - batch_size;
+        size_t window_offset = slided->window_size - batch_size;
 
         // For each batch type
         for (size_t obstacle_type_index = 0;
@@ -133,6 +134,7 @@ CrossyMapStack *crossy_generate_next_maps(CrossyMap *map, CrossyPlayer *player,
             if (slided_with_type == NULL) {
                 // TODO(anise): Handle memory allocation failure
                 crossy_destroy_map(slided);
+                slided = NULL;
                 return stack;
             }
 
@@ -147,10 +149,14 @@ CrossyMapStack *crossy_generate_next_maps(CrossyMap *map, CrossyPlayer *player,
 
             // Free the template map as we're done with it
             crossy_destroy_map(slided_with_type);
+            free(slided_with_type);
+            slided_with_type = NULL;
         }
 
         // Free the slided map as we're done with it
         crossy_destroy_map(slided);
+        free(slided);
+        slided = NULL;
     }
     return stack;
 }

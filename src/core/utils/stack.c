@@ -16,6 +16,14 @@ CrossyMapStack *crossy_create_stack(void) {
     return stack;
 }
 
+void crossy_destroy_stack_node(CrossyMapStackNode *node) {
+    if (node == NULL) {
+        return;
+    }
+    crossy_destroy_map(node->value);
+    free(node);
+}
+
 void crossy_destroy_stack(CrossyMapStack *stack) {
     if (stack == NULL) {
         return;
@@ -23,7 +31,7 @@ void crossy_destroy_stack(CrossyMapStack *stack) {
     CrossyMapStackNode *node = stack->first;
     while (node != NULL) {
         CrossyMapStackNode *next = node->next;
-        free(node);
+        crossy_destroy_stack_node(node);
         node = next;
     }
     free(stack);
@@ -50,7 +58,10 @@ CrossyMap *crossy_stack_pop(CrossyMapStack *stack) {
     }
     CrossyMap          *result = stack->first->value;
     CrossyMapStackNode *next   = stack->first->next;
-    free(stack->first);
+    if (stack->first != NULL) {
+        crossy_destroy_map(stack->first->value);
+    }
+    crossy_destroy_stack_node(stack->first);
     stack->size--;
     stack->first = next;
     return result;

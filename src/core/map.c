@@ -60,7 +60,11 @@ static CrossyLine crossy_generate_line_with_type(size_t size,
     return line;
 }
 
-void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
+void crossy_destroy_line(CrossyLine line) {
+    if (line.current_state != NULL) {
+        free(line.current_state);
+    }
+}
 
 /**
  * @brief Copy the line
@@ -69,15 +73,18 @@ void crossy_destroy_line(CrossyLine line) { free(line.current_state); }
  * @note The caller is responsible for freeing the returned line
  */
 static CrossyLine crossy_copy_line(size_t size, CrossyLine line) {
-    CrossyLine copy    = {.type = line.type, .current_state = NULL};
-    copy.current_state = malloc(sizeof(bool) * size);
-    if (!copy.current_state) {
-        // TODO(anise): Handle memory allocation failure
-        exit(EXIT_FAILURE);
+    CrossyLine copy = {.type = line.type, .current_state = NULL};
+    if (line.current_state != NULL) {
+        copy.current_state = malloc(sizeof(bool) * size);
+        if (!copy.current_state) {
+            // TODO(anise): Handle memory allocation failure
+            exit(EXIT_FAILURE);
+        }
+        for (size_t i = 0; i < size; i++) {
+            copy.current_state[i] = line.current_state[i];
+        }
     }
-    for (size_t i = 0; i < size; i++) {
-        copy.current_state[i] = line.current_state[i];
-    }
+
     return copy;
 }
 
@@ -98,55 +105,66 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
     // to avoid overwriting them
     switch (obstacle.direction) {
         case CROSSY_MOVE_LEFT:
-            for (size_t i = 0; i < size; i++) {
+            if (line.current_state[0]) {
+                // Remove the obstacle from the previous position
+                line.current_state[0] = false;
+                // If the player is on the line, we need to move it
+                player_out_of_map =
+                    (player != NULL && player->current_position <= 0);
+            }
+            for (size_t i = 1; i < size; i++) {
                 if (line.current_state[i]) {
+                    const size_t new_position = (size_t)(i - 1);
+                    const bool   player_on_obstacle =
+                        (player != NULL &&
+                         player->current_position == (size_t)i);
+                    // Remove the obstacle from the previous position
                     line.current_state[i] = false;
-                    if (i >= obstacle.speed) {
-                        line.current_state[i - obstacle.speed] = true;
-                        if (player != NULL && player->current_position == i) {
-                            // If the player is on the line, we need to move it
-                            player->current_position = i - obstacle.speed;
-                        }
-                    } else {
-                        // If the player is on the line, we need to move it
-                        player_out_of_map =
-                            (player != NULL && player->current_position == i);
+                    // Move the obstacle to the new position
+                    line.current_state[new_position] = true;
+                    if (player_on_obstacle) {
+                        // If the player is on the obstacle, we need to move it
+                        player->current_position = new_position;
                     }
                 }
             }
-            // Add new obstacles from the right
-            for (size_t i = size - obstacle.speed; i < size; i++) {
-                if (crossy_randint(0, 100) < threshold) {
-                    line.current_state[i] = true;
-                }
+            // Add a new obstacle from the right
+            if (crossy_randint(0, 100) < threshold) {
+                line.current_state[size - 1] = true;
             }
             break;
         case CROSSY_MOVE_RIGHT:
+            if (line.current_state[size - 1]) {
+                // Remove the obstacle from the previous position
+                line.current_state[size - 1] = false;
+                // The player is out of the map if it was on the obstacle
+                // and the obstacle is moving out of the map
+                player_out_of_map =
+                    (player != NULL && player->current_position >= size - 1);
+            }
             // `int i` is important here, because we want it to be signed
-            // to avoid unsigned underflow
-            for (int i = size - 1; i >= 0; i--) {
+            // to avoid unsigned underflow:
+            // If `i` was unsigned, `i >= 0` would always be true,
+            // resulting in an infinite loop
+            for (int i = size - 2; i >= 0; i--) {
                 if (line.current_state[i]) {
+                    const size_t new_position = (size_t)(i + 1);
+                    const bool   player_on_obstacle =
+                        (player != NULL &&
+                         player->current_position == (size_t)i);
+                    // Remove the obstacle from the previous position
                     line.current_state[i] = false;
-                    if (i + obstacle.speed < size) {
-                        line.current_state[i + obstacle.speed] = true;
-                        if (player != NULL &&
-                            player->current_position == (unsigned int)i) {
-                            // If the player is on the line, we need to move it
-                            player->current_position = i + obstacle.speed;
-                        }
-                    } else {
-                        // If the player is on the line, we need to move it
-                        player_out_of_map =
-                            (player != NULL &&
-                             player->current_position == (unsigned int)i);
+                    // Move the obstacle to the new position
+                    line.current_state[new_position] = true;
+                    if (player_on_obstacle) {
+                        // If the player is on the obstacle, we need to move it
+                        player->current_position = new_position;
                     }
                 }
             }
-            // Add new obstacles from the left
-            for (size_t i = 0; i < obstacle.speed; i++) {
-                if (crossy_randint(0, 100) < threshold) {
-                    line.current_state[i] = true;
-                }
+            // Add a new obstacle from the left
+            if (crossy_randint(0, 100) < threshold) {
+                line.current_state[0] = true;
             }
             break;
         default:
@@ -158,62 +176,76 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
 /**
  * MAP MANAGEMENT
  */
-
-CrossyMap *crossy_create_map(size_t window, size_t line_size) {
+CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
     CrossyMap *map = malloc(sizeof(CrossyMap));
     if (map == NULL) {
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-    map->window          = window;
+    const size_t number_of_lines = window_size + CROSSY_MAX_BATCH_SIZE;
+
+    map->window_size     = window_size;
     map->remaining_lines = 0;
     map->line_size       = line_size;
-    map->lines           = malloc(window * sizeof(CrossyLine));
+    map->lines           = malloc(number_of_lines * sizeof(CrossyLine));
+    map->tick            = 0;
+    map->max_tick        = 1;
+
+    // On sait que `a % (a * b * c) = 0`, `b % (a * b * c) = 0` et `c % (a * b *
+    // c) = 0` Donc on peut multiplier le max_tick par le tick_interval de
+    // chaque obstacle. (Cela a par ailleurs pour conséquence que
+    // `ppcm(a, b, c) <= a * b * c`)
+    for (size_t i = 0; i < CROSSY_NUMBER_OF_OBSTACLES; i++) {
+        const CrossyObstacle obstacle =
+            crossy_type_to_obstacle(CROSSY_OBSTACLE_TYPES[i]);
+        if (obstacle.tick_interval != 0) {
+            map->max_tick *= obstacle.tick_interval;
+        }
+    }
 
     if (!map->lines) {
         free(map);
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-    size_t i = 0;
-    while (i < window) {
+    size_t window_offset = 0;
+    while (window_offset < window_size) {
         // Batch size for this iteration
-        size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
-        batch_size = (i + batch_size > window) ? (window - i) : batch_size;
+        size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
+        // Make sure the batch size does not exceed the window size
+        batch_size = (window_offset + batch_size > window_size)
+                         ? window_size - window_offset
+                         : batch_size;
 
-        // The line for this batch
-        CrossyLine current_line = crossy_generate_line(line_size, .25);
-
-        // For each line in the batch, create a deep copy
-        for (size_t j = 0; j < batch_size; j++) {
-            map->lines[i + j].type          = current_line.type;
-            map->lines[i + j].current_state = malloc(sizeof(bool) * line_size);
-
-            if (!map->lines[i + j].current_state) {
-                // Clean up previously allocated memory
-                for (size_t k = 0; k <= i + j; k++) {
-                    crossy_destroy_line(map->lines[k]);
-                }
-                free(map->lines);
-                free(map);
-                return NULL;
-            }
-
-            // Copy the current state
-            for (size_t k = 0; k < line_size; k++) {
-                map->lines[i + j].current_state[k] =
-                    current_line.current_state[k];
-            }
+        // For each line in the batch, create a new line with the same type
+        CrossyObstacleType batch_type = crossy_random_obstacle_type();
+        for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
+            size_t index = window_offset + batch_line;
+            map->lines[index] =
+                crossy_generate_line_with_type(map->line_size, .25, batch_type);
         }
 
-        // Free the template line
-        crossy_destroy_line(current_line);
-
         // Move to the next batch
-        i += batch_size;
-        // Keeping the last batch size as remaining lines before the next batch
-        map->remaining_lines = batch_size;
+        window_offset += batch_size;
     }
+
+    // Here window_offset == window_size
+    // We need to add a last batch of lines which won't be immediately
+    // displayed, but will be used when the player moves up
+
+    // Batch size for this iteration
+    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
+
+    // For each line in the batch, create a new line with the same type
+    CrossyObstacleType batch_type = crossy_random_obstacle_type();
+    for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
+        size_t index = window_size + batch_line;
+        map->lines[index] =
+            crossy_generate_line_with_type(map->line_size, .25, batch_type);
+    }
+
+    // Initialize remaining_lines with the batch size
+    map->remaining_lines = batch_size;
 
     return map;
 }
@@ -223,11 +255,19 @@ void crossy_destroy_map(CrossyMap *map) {
         return;
     }
 
-    for (size_t i = 0; i < map->window; i++) {
-        crossy_destroy_line(map->lines[i]);
-    }
+    size_t total_lines = map->window_size + map->remaining_lines;
 
-    free(map->lines);
+    if (map->lines != NULL) {
+        for (size_t i = 0; i < total_lines; i++) {
+            crossy_destroy_line(map->lines[i]);
+            map->lines[i].current_state = NULL;
+        }
+
+        // Free the lines array
+        free(map->lines);
+        map->lines = NULL;
+    }
+    // Free the map itself
     free(map);
 }
 
@@ -241,18 +281,27 @@ CrossyMap *crossy_copy_map(CrossyMap *map) {
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-    copy->window          = map->window;
+    const size_t number_of_lines = map->window_size + CROSSY_MAX_BATCH_SIZE;
+
+    copy->window_size     = map->window_size;
     copy->remaining_lines = map->remaining_lines;
     copy->line_size       = map->line_size;
-    copy->lines           = malloc(map->window * sizeof(CrossyLine));
+    copy->lines           = malloc(number_of_lines * sizeof(CrossyLine));
 
     if (!copy->lines) {
         free(copy);
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-    for (size_t i = 0; i < map->window; i++) {
+    for (size_t i = 0; i < map->window_size + map->remaining_lines; i++) {
         copy->lines[i] = crossy_copy_line(map->line_size, map->lines[i]);
+    }
+
+    for (size_t i = map->window_size + map->remaining_lines;
+         i < number_of_lines; i++) {
+        // Undefined behavior => The user should not use those lines
+        copy->lines[i] =
+            (CrossyLine){.type = CROSSY_STONE, .current_state = NULL};
     }
 
     return copy;
@@ -262,30 +311,64 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
     if (map == NULL) {
         return false;
     }
-    unsigned int current_line =
-        player != NULL ? player->current_line : map->window + 1;
-    bool player_out_of_map = false;
+
+    // Incrementing the tick
+    map->tick++;
+    // Check for the tick overflow
+    if (map->tick >= map->max_tick) {
+        map->tick = 0;
+    }
+
+    // Warning: Here we are only considering `map->window_size` lines
+    // The lines that are not in the window are not updated
+
+    // Player management
     // If the player is on an inverted obstacle, we need to move the player
     // alongside the obstacle
-    for (size_t i = 0; i < map->window; i++) {
+    unsigned int current_line =
+        player != NULL ? player->current_line : map->window_size + 1;
+    bool player_out_of_map = false;
+
+    // Moving the obstacles
+    for (size_t i = 0; i < map->window_size; i++) {
+        CrossyObstacle obstacle = crossy_type_to_obstacle(map->lines[i].type);
+
+        // If the obstacle is not moving, we skip it
+        if (obstacle.direction == CROSSY_NO_MOVE ||
+            obstacle.tick_interval % map->tick) {
+            continue;
+        }
+
         player_out_of_map =
             player_out_of_map ||
             crossy_move_obstacles_in_line(current_line == i ? player : NULL,
                                           map->lines[i], map->line_size, .2);
     }
+
     return player_out_of_map;
 }
 
 void crossy_slide_window(CrossyMap *map) {
+    if (map == NULL) {
+        return;
+    }
+
+    // Moving down one line
+    crossy_destroy_line(map->lines[0]);
+    for (size_t i = 0; i < map->window_size + CROSSY_MAX_BATCH_SIZE - 1; i++) {
+        map->lines[i] = map->lines[i + 1];
+    }
+
     // Decreasing the current batch
     map->remaining_lines--;
-    // If the current batch is not empty, we do nothing
+    // If the current batch is not empty, we just move down the lines
     if (map->remaining_lines > 0)
         return;
 
     // Generating new lines
-    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE + 1);
-    batch_size        = (map->window < batch_size) ? map->window : batch_size;
+    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
+    batch_size =
+        (map->window_size < batch_size) ? map->window_size : batch_size;
 
     // Generating a new batch
     // This will be decreased on each call to crossy_slide_window until it
@@ -293,37 +376,13 @@ void crossy_slide_window(CrossyMap *map) {
     // and reset the current batch to the batch size
     map->remaining_lines = batch_size;
 
-    // Freeing the lines
-    for (size_t i = 0; i < batch_size; i++) {
-        crossy_destroy_line(map->lines[i]);
-    }
-
-    // Moving the lines down
-    for (size_t i = 0; i < map->window - batch_size; i++) {
-        map->lines[i] = map->lines[i + batch_size];
-    }
-
-    // The line for this batch
-    CrossyLine current_line = crossy_generate_line(map->line_size, .25);
-
     // For each line in the batch, create a new line with the same type
-    CrossyObstacleType batch_type    = crossy_random_obstacle_type();
-    size_t             window_offset = map->window - batch_size;
-    for (size_t j = 0; j < batch_size; j++) {
-        size_t index = window_offset + j;
-
-        // Make sure index is within bounds
-        if (index >= map->window) {
-            // (should not happen, but just in case)
-            break;
-        }
-
+    CrossyObstacleType batch_type = crossy_random_obstacle_type();
+    for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
+        size_t index = map->window_size + batch_line;
         // Don't need to free `map->lines[index]` here, because the lines moved
         // down and are still in use
         map->lines[index] =
             crossy_generate_line_with_type(map->line_size, .25, batch_type);
     }
-
-    // Free the template line
-    crossy_destroy_line(current_line);
 }
