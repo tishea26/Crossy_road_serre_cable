@@ -23,7 +23,7 @@ int main(void) {
     init_game(player);
     keypad(stdscr, TRUE);
     draw_game(map, player);
-    game_loop();
+    game_loop(map, player);
 
     refresh();
     getch();

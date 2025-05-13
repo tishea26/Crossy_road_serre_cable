@@ -121,13 +121,22 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
     refresh();
 }
 
-void game_loop(void) {
+void game_loop(CrossyMap *map, CrossyPlayer *player) {
     int game_over = 0;
-    while (!game_over) {
+    while (!game_over || player->score < WIN_SCORE) {
+        draw_game(map, player);
+        handle_input(map, player);
+
+        game_over = crossy_colliding(map, player);
     }
+    if (game_over){
+        game_over_screen();
+        return;
+    }
+    win_screen();
 }
 
-void handle_input(CrossyPlayer *player, CrossyMap *map) {
+void handle_input(CrossyMap *map, CrossyPlayer *player) {
     int ch = getch();
     switch (ch) {
         case 'z':
@@ -165,8 +174,6 @@ void handle_input(CrossyPlayer *player, CrossyMap *map) {
             }
     }
 }
-
-void game_loop(CrossyPlayer *player, CrossyMap *map) {}
 
 void game_over_screen(void) {
     clear();

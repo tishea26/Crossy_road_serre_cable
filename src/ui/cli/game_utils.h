@@ -21,6 +21,7 @@
 
 #define HEIGHT 20
 #define WIDTH 40
+#define WIN_SCORE 10
 
 #define COLOR_PLAYER 0
 #define COLOR_OBSTACLE 1
@@ -50,14 +51,14 @@ void draw_game(CrossyMap *map, CrossyPlayer *player);
  * @brief Start of the game loop
  * @param None
  */
-void game_loop(void);
+void game_loop(CrossyMap *map, CrossyPlayer *player);
 
 /**
  * @brief Input handling
  * @param player player of the game
  * @param map map of the game
  */
-void handle_input(CrossyPlayer *player, CrossyMap *map);
+void handle_input(CrossyMap *map, CrossyPlayer *player);
 
 /**
  * @brief Game Over screen when all the lives are consumed
