@@ -1,10 +1,10 @@
-#include <stdlib.h>
-#include <ncurses.h>
-#include <stdio.h>
 #include "../../core/core.h"
 #include "../../core/map.h"
 #include "../../core/next.h"
 #include "../../core/player.h"
+#include <ncurses.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 /**
  * @file game_utils.h
@@ -15,7 +15,6 @@
  * @author Mewtella
  * @version 1.0
  */
-
 
 #ifndef GAME_UTILS_H
 #define GAME_UTILS_H
@@ -71,7 +70,6 @@ void game_over_screen(void);
  * @param None
  */
 void win_screen(void);
-
 
 /*
 MISCELLANEOUS - Optional or less important functions, for later

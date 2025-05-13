@@ -1,11 +1,11 @@
-#include "game_utils.h"
 #include "../../core/core.h"
 #include "../../core/map.h"
 #include "../../core/next.h"
 #include "../../core/player.h"
+#include "game_utils.h"
 #include <ncurses.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #define HEIGHT 20
 #define WIDTH 40
@@ -16,7 +16,7 @@
 #define TESTING
 
 int main(void) {
-    CrossyMap *map = crossy_create_map(HEIGHT, WIDTH);
+    CrossyMap    *map    = crossy_create_map(HEIGHT, WIDTH);
     CrossyPlayer *player = crossy_create_player(map);
 
     initscr();

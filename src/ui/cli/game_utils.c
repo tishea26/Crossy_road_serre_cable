@@ -4,11 +4,11 @@
 #include "../../core/next.h"
 #include "../../core/player.h"
 #include <ncurses.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-void init_game(CrossyPlayer *player){
-    //Colours initialisation
+void init_game(CrossyPlayer *player) {
+    // Colours initialisation
     start_color();
     init_pair(COLOR_PLAYER, COLOR_GREEN, COLOR_BLACK);
     init_pair(COLOR_OBSTACLE, COLOR_RED, COLOR_BLACK);
@@ -17,27 +17,27 @@ void init_game(CrossyPlayer *player){
     init_pair(COLOR_GRASS, COLOR_BLACK, COLOR_GREEN);
     init_pair(COLOR_END, COLOR_MAGENTA, COLOR_BLACK);
 
-    //Player's initial position
-    player->current_line = HEIGHT - 2;
+    // Player's initial position
+    player->current_line     = HEIGHT - 2;
     player->current_position = WIDTH / 2;
 }
 
-
-void draw_game(CrossyMap *map, CrossyPlayer *player){
+void draw_game(CrossyMap *map, CrossyPlayer *player) {
     clear();
 
-    //int window_height = (int)(sizeof(map->lines)/sizeof(int));
-    //int window_width = (int)(sizeof(map->lines[0])/sizeof(int));
+    // int window_height = (int)(sizeof(map->lines)/sizeof(int));
+    // int window_width = (int)(sizeof(map->lines[0])/sizeof(int));
 
-    for (int i = 0; i < HEIGHT; i++){
-        for (int j = 0; j < WIDTH; j++){
-            //place cursor at position i, j to draw
+    for (int i = 0; i < HEIGHT; i++) {
+        for (int j = 0; j < WIDTH; j++) {
+            // place cursor at position i, j to draw
             move(i, j);
 
-            if ((map->lines[i].type == CROSSY_STONE) || (map->lines[i].type == CROSSY_TURTLE)){
-                //Grass zone
-                if (map->lines[i].current_state[j]){
-                    //There's the obstacle
+            if ((map->lines[i].type == CROSSY_STONE) ||
+                (map->lines[i].type == CROSSY_TURTLE)) {
+                // Grass zone
+                if (map->lines[i].current_state[j]) {
+                    // There's the obstacle
                     attron(COLOR_PAIR(COLOR_OBSTACLE));
                     addch('o');
                     attroff(COLOR_PAIR(COLOR_OBSTACLE));
@@ -50,18 +50,19 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
                 }
             }
 
-            else if (map->lines[i].type == CROSSY_CAR || map->lines[i].type == CROSSY_TRUCK){
-                //Road zone
-                if (map->lines[i].current_state[j]){
-                    //There's the obstacle
-                    if (map->lines[i].type == CROSSY_CAR){
-                        //We want to show the direction of the car
-                        if (crossy_type_to_obstacle(map->lines[i].type).direction == CROSSY_MOVE_RIGHT){
+            else if (map->lines[i].type == CROSSY_CAR ||
+                     map->lines[i].type == CROSSY_TRUCK) {
+                // Road zone
+                if (map->lines[i].current_state[j]) {
+                    // There's the obstacle
+                    if (map->lines[i].type == CROSSY_CAR) {
+                        // We want to show the direction of the car
+                        if (crossy_type_to_obstacle(map->lines[i].type)
+                                .direction == CROSSY_MOVE_RIGHT) {
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('>');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
-                        }
-                        else {
+                        } else {
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('<');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
@@ -69,12 +70,12 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
                     }
 
                     else {
-                        if (crossy_type_to_obstacle(map->lines[i].type).direction == CROSSY_MOVE_LEFT){
+                        if (crossy_type_to_obstacle(map->lines[i].type)
+                                .direction == CROSSY_MOVE_LEFT) {
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('}');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
-                        }
-                        else {
+                        } else {
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('{');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
@@ -89,14 +90,14 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
                 }
             }
 
-            else if (map->lines[i].type == CROSSY_LOG){
-                //River zone
-                if (map->lines[i].current_state[j]){
+            else if (map->lines[i].type == CROSSY_LOG) {
+                // River zone
+                if (map->lines[i].current_state[j]) {
                     attron(COLOR_PAIR(COLOR_OBSTACLE));
                     addch('=');
                     attroff(COLOR_PAIR(COLOR_OBSTACLE));
                 }
-                
+
                 else {
                     attron(COLOR_PAIR(COLOR_RIVER));
                     addch('~');
@@ -106,13 +107,13 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
         }
     }
 
-    //Draw the player
+    // Draw the player
     move(player->current_line, player->current_position);
     attron(COLOR_PAIR(COLOR_PLAYER));
     addch('@');
     attroff(COLOR_PAIR(COLOR_PLAYER));
 
-    //Show game info
+    // Show game info
     move(HEIGHT + 1, 0);
     printw("Score: %d", (int)player->score);
     move(HEIGHT + 2, 0);
@@ -120,22 +121,21 @@ void draw_game(CrossyMap *map, CrossyPlayer *player){
     refresh();
 }
 
-void game_loop(void){
+void game_loop(void) {
     int game_over = 0;
-    while(!game_over){
-        
+    while (!game_over) {
     }
 }
 
-void handle_input(CrossyPlayer *player, CrossyMap *map){
+void handle_input(CrossyPlayer *player, CrossyMap *map) {
     int ch = getch();
-    switch(ch){
+    switch (ch) {
         case 'z':
         case 'Z':
         case KEY_UP:
-            if(player->current_line > 0){
+            if (player->current_line > 0) {
                 player->current_line--;
-                if(player->current_line == 0){
+                if (player->current_line == 0) {
                     crossy_slide_window(map);
                 }
             }
@@ -144,7 +144,7 @@ void handle_input(CrossyPlayer *player, CrossyMap *map){
         case 'q':
         case 'Q':
         case KEY_LEFT:
-            if(player->current_position > 0){
+            if (player->current_position > 0) {
                 player->current_position--;
             }
             break;
@@ -152,7 +152,7 @@ void handle_input(CrossyPlayer *player, CrossyMap *map){
         case 's':
         case 'S':
         case KEY_DOWN:
-            if(player->current_line < HEIGHT - 2){
+            if (player->current_line < HEIGHT - 2) {
                 player->current_line++;
             }
             break;
@@ -160,26 +160,27 @@ void handle_input(CrossyPlayer *player, CrossyMap *map){
         case 'd':
         case 'D':
         case KEY_RIGHT:
-            if(player->current_position < WIDTH - 1){
+            if (player->current_position < WIDTH - 1) {
                 player->current_position++;
             }
     }
 }
 
-void game_over_screen(void){
+void game_loop(CrossyPlayer *player, CrossyMap *map) {}
+
+void game_over_screen(void) {
     clear();
-    mvprintw(HEIGHT/2, WIDTH/2, "Game Over ! Try again next time ;)");
-    mvprintw(HEIGHT/2, WIDTH/2, "Press a key to continue...");
+    mvprintw(HEIGHT / 2, WIDTH / 2, "Game Over ! Try again next time ;)");
+    mvprintw(HEIGHT / 2, WIDTH / 2, "Press a key to continue...");
     refresh();
     getch();
 }
 
-void win_screen(void){
+void win_screen(void) {
     clear();
-    mvprintw(HEIGHT/2, WIDTH/2, "Congratulations ! You finished the level.");
-    mvprintw(HEIGHT/2, WIDTH/2, "Press a key to continue...");
+    mvprintw(HEIGHT / 2, WIDTH / 2,
+             "Congratulations ! You finished the level.");
+    mvprintw(HEIGHT / 2, WIDTH / 2, "Press a key to continue...");
     refresh();
     getch();
 }
-
-
