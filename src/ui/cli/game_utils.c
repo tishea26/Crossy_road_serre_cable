@@ -18,7 +18,7 @@ void init_game(CrossyPlayer *player) {
     init_pair(COLOR_END, COLOR_MAGENTA, COLOR_BLACK);
 
     // Player's initial position
-    player->current_line     = HEIGHT - 2;
+    player->current_line     = 0;
     player->current_position = WIDTH / 2;
 }
 
@@ -142,16 +142,8 @@ void handle_input(CrossyMap *map, CrossyPlayer *player) {
         case 'z':
         case 'Z':
         case KEY_UP:
-            if (player->current_line == 0){
-                //we generate new lines if we're already at the top
-                crossy_slide_window(map);
-                player->current_line--;
-            }
             if (player->current_line > 0) {
                 player->current_line--;
-                if (player->current_line == 0) {
-                    crossy_slide_window(map);
-                }
             }
             break;
 
@@ -166,8 +158,14 @@ void handle_input(CrossyMap *map, CrossyPlayer *player) {
         case 's':
         case 'S':
         case KEY_DOWN:
-            if (player->current_line < HEIGHT - 2) {
+            if (player->current_line == HEIGHT - 1){
+                crossy_slide_window(map);
+            }
+            if (player->current_line < HEIGHT - 1) {
                 player->current_line++;
+                if (player->current_line == HEIGHT - 1){
+                    crossy_slide_window(map);
+                }
             }
             break;
 
