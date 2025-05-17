@@ -61,7 +61,7 @@ int *get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
     return number;
 }
 
-void playGame(SDL_Renderer *renderer) {
+int playGame(SDL_Renderer *renderer, int *mode) {
 
     SDL_Texture *playerUpTexture = IMG_LoadTexture(renderer, "assets/player/PlayerUp.png");
     SDL_Texture *playerDownTexture = IMG_LoadTexture(renderer, "assets/player/PlayerDown.png");
@@ -107,6 +107,7 @@ void playGame(SDL_Renderer *renderer) {
             switch (event.type) {
                 case SDL_QUIT:
                     running = 0;
+                    mode  = 3; // Set mode to quit
                     break;
                 case SDL_KEYDOWN:
                     switch (event.key.keysym.sym) {
@@ -126,6 +127,14 @@ void playGame(SDL_Renderer *renderer) {
                             Crossy.move_player(map, player,
                                                CROSSY_PLAYER_RIGHT);
                             currentDirection = 3;
+                            break;
+                        case SDLK_r:
+                            mode = 1;
+                            running = 0; // Restart the game
+                            break;
+                        case SDLK_ESCAPE:
+                            running = 0;
+                            mode   = 0; // Set mode to title screen
                             break;
                     }
                     break;
@@ -225,15 +234,18 @@ void playGame(SDL_Renderer *renderer) {
         SDL_RenderPresent(renderer);
 
         SDL_Delay(DELAY); // Delay to control frame rate
-        obstacle_current_tick++;
-        if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
-            Crossy.move_obstacles(map, player);
-            obstacle_current_tick = 0;
-        }
-        player_current_tick++;
-        if (player_current_tick % PLAYER_TICK_RATE == 0) {
-            player_current_tick = 0;
+        // If the player didn't die, move the obstacles
+        if (collision <= 0){
+            obstacle_current_tick++;
+            if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
+                Crossy.move_obstacles(map, player);
+                obstacle_current_tick = 0;
+            }
+            player_current_tick++;
+            if (player_current_tick % PLAYER_TICK_RATE == 0) {
+                player_current_tick = 0;
+            }
         }
     }
-
+    return mode;
 }

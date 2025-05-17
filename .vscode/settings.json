@@ -86,7 +86,8 @@
         "cstdbool": "c",
         "variant": "c",
         "version": "c",
-        "*.rh": "c"
+        "*.rh": "c",
+        "titlescreen.h": "c"
     },
     "conventionalCommits.scopes": [
         "repo",

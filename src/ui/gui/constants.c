@@ -1,8 +1,8 @@
 #include "constants.h"
 
 // Window dimension constants
-const int WIDTH         = 1000;
-const int HEIGHT        = 1000;
+const int WIDTH         = 1280;
+const int HEIGHT        = 900;
 
 // Size of the different types of tiles
 const int TILE_SIZE     = 50;

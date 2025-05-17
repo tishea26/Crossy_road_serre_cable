@@ -14,4 +14,4 @@
 
 int *get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer);
 int *get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer);
-void playGame(SDL_Renderer *renderer);
+int playGame(SDL_Renderer *renderer, int *mode);

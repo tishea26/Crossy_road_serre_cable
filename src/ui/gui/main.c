@@ -3,6 +3,7 @@
 #include "../../core/obstacle.h"
 #include "../../core/player.h"
 #include "game.h"
+#include "titleScreen.h"
 #include "constants.h"
 #include <stdio.h>
 
@@ -49,8 +50,29 @@ int main(void) {
                      SDL_GetError());
         exit(-1);
     }
-
-    playGame(renderer);
+    int type = 0; // 0 is for the title screen, 1 is for the game (player), 2 is for the game (AI), 3 is for quitting
+    SDL_Event event;
+    while (type != 3) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) {
+                type = 3;
+            }
+            switch (type) {
+                case 0:
+                    type = setTitleScreen(renderer, &type);
+                    break;
+                case 1:
+                    type = playGame(renderer, &type);
+                    break;
+                case 2:
+                    type = playGame(renderer, &type);
+                    break;
+                default:
+                    break;
+            }
+            printf("Mode: %d\n", type);
+        }
+    }
 
     // Cleanup
     SDL_DestroyRenderer(renderer);
