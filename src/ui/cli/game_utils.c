@@ -142,6 +142,11 @@ void handle_input(CrossyMap *map, CrossyPlayer *player) {
         case 'z':
         case 'Z':
         case KEY_UP:
+            if (player->current_line == 0){
+                //we generate new lines if we're already at the top
+                crossy_slide_window(map);
+                player->current_line--;
+            }
             if (player->current_line > 0) {
                 player->current_line--;
                 if (player->current_line == 0) {
