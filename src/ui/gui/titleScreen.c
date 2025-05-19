@@ -11,7 +11,7 @@
 #endif
 
 
-int setTitleScreen(SDL_Renderer *renderer, int *mode) {
+int setTitleScreen(SDL_Renderer *renderer, int mode) {
     // Load the title screen texture
     SDL_Texture *titleTexture = IMG_LoadTexture(renderer, "assets/sprite.png");
     if (!titleTexture) {

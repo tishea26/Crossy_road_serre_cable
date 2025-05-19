@@ -13,7 +13,7 @@
 #include <SDL2/SDL_image.h>
 #endif
 
-int *get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
+int get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
     int number = 0;
     switch (type) {
         case CROSSY_STONE:
@@ -37,7 +37,7 @@ int *get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
     return number;
 }
 
-int *get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
+int get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
     int number = 0;
     switch (type) {
         case CROSSY_CAR:
@@ -61,7 +61,7 @@ int *get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
     return number;
 }
 
-int playGame(SDL_Renderer *renderer, int *mode) {
+int playGame(SDL_Renderer *renderer, int mode) {
 
     SDL_Texture *playerUpTexture = IMG_LoadTexture(renderer, "assets/player/PlayerUp.png");
     SDL_Texture *playerDownTexture = IMG_LoadTexture(renderer, "assets/player/PlayerDown.png");
