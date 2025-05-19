@@ -58,16 +58,19 @@ void game_loop(CrossyMap *map, CrossyPlayer *player);
  * @brief Input handling
  * @param player player of the game
  * @param map map of the game
- * @param arg optional, to infer input to the function, if -1 then handle_input takes the user input
+ * @param arg optional, to infer input to the function, if -1 then handle_input
+ * takes the user input
  * @return the direction in which the player moved: see in handle_input params
  */
 int handle_input(CrossyMap *map, CrossyPlayer *player, int arg);
 
 /**
- * @brief Collisions handling, returns 0 if in a no-collision state, -1 if move impossible (ex: moving on a stone), 1 if game over move (ex: moving on a car)
+ * @brief Collisions handling, returns 0 if in a no-collision state, -1 if move
+ * impossible (ex: moving on a stone), 1 if game over move (ex: moving on a car)
  * @param player player of the game
  * @param map map of the game
- * @param direction direction of the player to do the move, 1 for right, -1 for left, -2 for up, 2 for dpwn, 0 for no move
+ * @param direction direction of the player to do the move, 1 for right, -1 for
+ * left, -2 for up, 2 for dpwn, 0 for no move
  */
 int handle_collision(CrossyMap *map, CrossyPlayer *player, int direction);
 
