@@ -75,8 +75,8 @@ int get_obstacle_texture(CrossyObstacleType type) {
     return number;
 }
 
-void playerMoves(SDL_Event *event, CrossyMap *map, CrossyPlayer *player,
-                 int *currentDirection) {
+int playerMoves(SDL_Event *event, CrossyMap *map, CrossyPlayer *player,
+                 int currentDirection) {
     switch (event->key.keysym.sym) {
         case SDLK_UP:
             Crossy.move_player(map, player, CROSSY_PLAYER_UP);
@@ -95,7 +95,7 @@ void playerMoves(SDL_Event *event, CrossyMap *map, CrossyPlayer *player,
             currentDirection = 3;
             break;
     }
-    printf("Player position: %d\n", player->current_position);
+    return currentDirection;
 }
 
 int playGame(SDL_Renderer *renderer, int mode) {
@@ -163,7 +163,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                     // Switch for the game keys
                     if (collision <= 0) {
                         if (mode == 1) {
-                            playerMoves(&event, map, player, &currentDirection);
+                            currentDirection = playerMoves(&event, map, player, currentDirection);
                             printf("Player position: %d\n",
                                    player->current_position);
                         }
