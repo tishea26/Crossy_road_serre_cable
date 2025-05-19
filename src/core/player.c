@@ -48,7 +48,6 @@ void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
         case CROSSY_PLAYER_UP:
             if (new_line < map->window_size - 1) {
                 new_line++;
-                player->score++; // Increase score when moving forward
             }
             break;
 
@@ -81,6 +80,10 @@ void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
         // If the player is on an obstacle and the obstacle is blocking, don't
         // move
         return;
+    }
+
+    if (direction == CROSSY_PLAYER_UP) {
+        player->score++; // Increase score when moving forward
     }
 
     // Update player position
