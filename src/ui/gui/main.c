@@ -10,9 +10,11 @@
 #if SDL_ROOT_IS_INCLUDED
 #include <SDL.h>
 #include <SDL_image.h>
+#include <SDL_ttf.h>
 #else
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL_ttf.h>
 #endif
 
 
@@ -26,6 +28,13 @@ int main(void) {
         exit(-1);
     }
     atexit(SDL_Quit);
+
+    if (TTF_Init() < 0) {
+        printf("SDL_ttf could not initialize! TTF_Error: %s\n", TTF_GetError());
+        SDL_Quit();
+        return EXIT_FAILURE;
+    }
+
 
     if (IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in image init: %s",
@@ -50,7 +59,7 @@ int main(void) {
                      SDL_GetError());
         exit(-1);
     }
-    int type = 0; // 0 is for the title screen, 1 is for the game (player), 2 is for the game (AI), 3 is for quitting
+    int type = 0; // 0 is for the title screen, 1 is for the game (player), 2 is for the game, (AI), 3 is for quitting
     SDL_Event event;
     while (type != 3) {
         while (SDL_PollEvent(&event)) {

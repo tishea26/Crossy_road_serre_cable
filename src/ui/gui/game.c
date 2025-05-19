@@ -8,12 +8,14 @@
 #if SDL_ROOT_IS_INCLUDED
 #include <SDL.h>
 #include <SDL_image.h>
+#include <SDL_ttf.h>
 #else
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL_ttf.h>
 #endif
 
-int get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
+int get_ground_texture(CrossyObstacleType type) {
     int number = 0;
     switch (type) {
         case CROSSY_STONE:
@@ -37,7 +39,19 @@ int get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
     return number;
 }
 
-int get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer) {
+void create_text(SDL_Renderer *renderer, char *text, int x, int y, int size){
+    TTF_Font* crossyFont = TTF_OpenFont("assets/font/crossy.ttf", size);
+    SDL_Color color = {255, 255, 255, 255};
+    SDL_Surface* surfaceScore = TTF_RenderText_Solid(crossyFont, text, color); 
+
+    SDL_Texture* score = SDL_CreateTextureFromSurface(renderer, surfaceScore);
+    SDL_Rect textRect = {x, y, surfaceScore->w, surfaceScore->h};
+    SDL_RenderCopy(renderer, score, NULL, &textRect);
+    SDL_FreeSurface(surfaceScore);
+    SDL_DestroyTexture(score);
+}
+
+int get_obstacle_texture(CrossyObstacleType type) {
     int number = 0;
     switch (type) {
         case CROSSY_CAR:
@@ -151,12 +165,10 @@ int playGame(SDL_Renderer *renderer, int mode) {
             // Handle collision
             collision++;
             collideColorFactor = 10;
-            SDL_Log("Collision count: %d", collision);
         }
 
         // Render background
         SDL_RenderClear(renderer);
-        SDL_Rect fillRect = {0, 0, WIDTH, HEIGHT};
         SDL_SetRenderDrawColor(renderer, 119 + (collideColorFactor*10), 230, 113, SDL_ALPHA_OPAQUE);
         // Set the color for the collision effect
         if (collideColorFactor > 0) {
@@ -171,7 +183,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                                          (TILE_OFFSET_Y * x),
                                      TILE_SIZE, TILE_SIZE};
                 int      grdTexture =
-                    get_ground_texture(map->lines[y].type, renderer);
+                    get_ground_texture(map->lines[y].type);
                 SDL_RenderCopy(renderer, textures[grdTexture], NULL, &tileRect);
             }
         }
@@ -190,7 +202,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                             (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
                     }
                     int textureIndex =
-                        get_obstacle_texture(map->lines[y].type, renderer);
+                        get_obstacle_texture(map->lines[y].type);
                     SDL_Texture *texture  = textures[textureIndex];
                     SDL_Rect     tileRect = {
                         x * TILE_OFFSET_X + (TILE_OFFSET_X * y) + offset,
@@ -230,8 +242,6 @@ int playGame(SDL_Renderer *renderer, int mode) {
                 }
             }
         }
-        // Present the rendered frame
-        SDL_RenderPresent(renderer);
 
         SDL_Delay(DELAY); // Delay to control frame rate
         // If the player didn't die, move the obstacles
@@ -245,7 +255,19 @@ int playGame(SDL_Renderer *renderer, int mode) {
             if (player_current_tick % PLAYER_TICK_RATE == 0) {
                 player_current_tick = 0;
             }
+        } else {
+            // There is a collision, so let's add a death screen hehe
+            create_text(renderer, "Game Over", WIDTH/4, HEIGHT/2, TILE_SIZE/2);
+            create_text(renderer, "Click R to restart", WIDTH/4, HEIGHT/2 + TILE_SIZE/2, TILE_SIZE/2);
         }
+
+        // Render the score
+        char *scoreInt = malloc(sizeof(char)*6);
+        sprintf(scoreInt, "%ld", player->score);
+        create_text(renderer, scoreInt, 10, 0, TILE_SIZE/2);
+        
+        // Present the rendered frame
+        SDL_RenderPresent(renderer);
     }
     return mode;
 }

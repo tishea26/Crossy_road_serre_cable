@@ -38,10 +38,13 @@ int setTitleScreen(SDL_Renderer *renderer, int mode) {
             if (event.type == SDL_QUIT) {
                 running = 0;
                 mode = 3; // Set mode to quit
-            } else if (event.type == SDL_KEYDOWN) {
+            } else if (event.key.keysym.sym == SDLK_p) {
                 // Handle key press to exit the title screen
                 running = 0;
                 mode = 1; // Set mode to game
+            } else if (event.key.keysym.sym == SDLK_ESCAPE) {
+                running = 0;
+                mode = 3; // Set mode to quit the game
             }
         }
     }
