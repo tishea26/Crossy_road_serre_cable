@@ -130,9 +130,17 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
 
 void game_loop(CrossyMap *map, CrossyPlayer *player) {
     int game_over = 0;
+    int move_timeout = MV_TIMEOUT - 1;
+
     while (!game_over && player->score < WIN_SCORE) {
         draw_game(map, player);
-        int direction = handle_input(map, player);
+        if (move_timeout == 0){
+            handle_input(map, player, KEY_UP);
+            crossy_slide_window(map);
+            draw_game(map, player);
+            move_timeout = MV_TIMEOUT - 1;
+        }
+        int direction = handle_input(map, player, -1);
 
         if (direction == -5){ //special case: out of the map
             game_over = 1;
@@ -140,6 +148,8 @@ void game_loop(CrossyMap *map, CrossyPlayer *player) {
         else {
             game_over = handle_collision(map, player, direction);
         }
+
+        move_timeout--;
     }
 
     if (game_over) {
@@ -149,9 +159,12 @@ void game_loop(CrossyMap *map, CrossyPlayer *player) {
     win_screen();
 }
 
-int handle_input(CrossyMap *map, CrossyPlayer *player) {
+int handle_input(CrossyMap *map, CrossyPlayer *player, int arg) {
     int direction = 0;
-    int ch = getch();
+    int ch = arg;
+    if (arg == -1){
+        ch = getch();
+    }
     switch (ch) {
         case 'z':
         case 'Z':

@@ -22,6 +22,7 @@
 #define HEIGHT 20
 #define WIDTH 40
 #define WIN_SCORE 10
+#define MV_TIMEOUT 3
 
 #define COLOR_PLAYER 0
 #define COLOR_OBSTACLE 1
@@ -57,9 +58,10 @@ void game_loop(CrossyMap *map, CrossyPlayer *player);
  * @brief Input handling
  * @param player player of the game
  * @param map map of the game
+ * @param arg optional, to infer input to the function, if -1 then handle_input takes the user input
  * @return the direction in which the player moved: see in handle_input params
  */
-int handle_input(CrossyMap *map, CrossyPlayer *player);
+int handle_input(CrossyMap *map, CrossyPlayer *player, int arg);
 
 /**
  * @brief Collisions handling, returns 0 if in a no-collision state, -1 if move impossible (ex: moving on a stone), 1 if game over move (ex: moving on a car)
