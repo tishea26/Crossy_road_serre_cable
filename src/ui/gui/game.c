@@ -173,7 +173,6 @@ int playGame(SDL_Renderer *renderer, int mode) {
                     }
                     switch (event.key.keysym.sym) {
                         case SDLK_r:
-                            mode    = 1;
                             running = 0; // Restart the game
                             break;
                         case SDLK_ESCAPE:
