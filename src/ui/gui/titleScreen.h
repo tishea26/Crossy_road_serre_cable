@@ -3,4 +3,4 @@
 #include <stdbool.h>
 
 
-int setTitleScreen(SDL_Renderer *renderer, int *mode);
+int setTitleScreen(SDL_Renderer *renderer, int mode);
