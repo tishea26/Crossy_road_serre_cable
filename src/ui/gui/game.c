@@ -312,5 +312,22 @@ int playGame(SDL_Renderer *renderer, int mode) {
         // Present the rendered frame
         SDL_RenderPresent(renderer);
     }
+    // destroy all the textures
+    free(textures);
+    SDL_DestroyTexture(playerUpTexture);
+    SDL_DestroyTexture(playerDownTexture);
+    SDL_DestroyTexture(playerLeftTexture);
+    SDL_DestroyTexture(playerRightTexture);
+    SDL_DestroyTexture(grassTexture);
+    SDL_DestroyTexture(roadTexture);
+    SDL_DestroyTexture(waterTexture);
+    SDL_DestroyTexture(stoneTexture);
+    SDL_DestroyTexture(carTexture);
+    SDL_DestroyTexture(truckTexture);
+    SDL_DestroyTexture(turtleTexture);
+    SDL_DestroyTexture(logTexture);
+    Crossy.destroy_player(player);
+    Crossy.destroy_map(map);
+    
     return mode;
 }
