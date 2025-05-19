@@ -264,7 +264,7 @@ switch (event.key.keysym.sym) {
         } else {
             // There is a collision, so let's add a death screen hehe
             create_text(renderer, "Game Over", 10, HEIGHT- TILE_SIZE - 10, TILE_SIZE/2);
-            create_text(renderer, "Tap R to restart", 10, HEIGHT - TILE_SIZE/2 - 10, TILE_SIZE/2);
+            create_text(renderer, "Press R to restart", 10, HEIGHT - TILE_SIZE/2 - 10, TILE_SIZE/2);
         }
 
         // Render the score
