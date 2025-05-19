@@ -66,7 +66,6 @@ int setTitleScreen(SDL_Renderer *renderer, int mode) {
                               .w = minSize,
                               .h = minSize};
         SDL_RenderCopy(renderer, titleTexture, NULL, &titleRect);
-        printf("Sine wave offset: %f\n", sineWaveOffset);
         sineWaveOffset += 0.001;
         // Present the renderer
         SDL_RenderPresent(renderer);
