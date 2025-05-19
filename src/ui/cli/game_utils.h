@@ -57,8 +57,17 @@ void game_loop(CrossyMap *map, CrossyPlayer *player);
  * @brief Input handling
  * @param player player of the game
  * @param map map of the game
+ * @return the direction in which the player moved: see in handle_input params
  */
-void handle_input(CrossyMap *map, CrossyPlayer *player);
+int handle_input(CrossyMap *map, CrossyPlayer *player);
+
+/**
+ * @brief Collisions handling, returns 0 if in a no-collision state, -1 if move impossible (ex: moving on a stone), 1 if game over move (ex: moving on a car)
+ * @param player player of the game
+ * @param map map of the game
+ * @param direction direction of the player to do the move, 1 for right, -1 for left, -2 for up, 2 for dpwn, 0 for no move
+ */
+int handle_collision(CrossyMap *map, CrossyPlayer *player, int direction);
 
 /**
  * @brief Game Over screen when all the lives are consumed

@@ -33,8 +33,7 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
             // place cursor at position i, j to draw
             move(i, j);
 
-            if ((map->lines[i].type == CROSSY_STONE) ||
-                (map->lines[i].type == CROSSY_TURTLE)) {
+            if (map->lines[i].type == CROSSY_STONE) {
                 // Grass zone
                 if (map->lines[i].current_state[j]) {
                     // There's the obstacle
@@ -90,12 +89,20 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
                 }
             }
 
-            else if (map->lines[i].type == CROSSY_LOG) {
+            else if ((map->lines[i].type == CROSSY_LOG) ||
+                    (map->lines[i].type == CROSSY_TURTLE)) {
                 // River zone
                 if (map->lines[i].current_state[j]) {
-                    attron(COLOR_PAIR(COLOR_OBSTACLE));
-                    addch('=');
-                    attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                    if (map->lines[i].current_state[j]){
+                        attron(COLOR_PAIR(COLOR_OBSTACLE));
+                        addch('=');
+                        attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                    }
+                    else {
+                        attron(COLOR_PAIR(COLOR_OBSTACLE));
+                        addch('%');
+                        attroff(COLOR_PAIR(COLOR_OBSTACLE));
+                    }
                 }
 
                 else {
@@ -123,27 +130,39 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
 
 void game_loop(CrossyMap *map, CrossyPlayer *player) {
     int game_over = 0;
-    while (!game_over || player->score < WIN_SCORE) {
+    while (!game_over && player->score < WIN_SCORE) {
         draw_game(map, player);
-        handle_input(map, player);
+        int direction = handle_input(map, player);
 
-        game_over = crossy_colliding(map, player);
+        if (direction == -5){ //special case: out of the map
+            game_over = 1;
+        }
+        else {
+            game_over = handle_collision(map, player, direction);
+        }
     }
-    if (game_over){
+
+    if (game_over) {
         game_over_screen();
         return;
     }
     win_screen();
 }
 
-void handle_input(CrossyMap *map, CrossyPlayer *player) {
+int handle_input(CrossyMap *map, CrossyPlayer *player) {
+    int direction = 0;
     int ch = getch();
     switch (ch) {
         case 'z':
         case 'Z':
         case KEY_UP:
+            if (player->current_line == 0){
+                //special case: out of the map, game over
+                return -5;
+            }
             if (player->current_line > 0) {
                 player->current_line--;
+                direction = -2;
             }
             break;
 
@@ -152,18 +171,21 @@ void handle_input(CrossyMap *map, CrossyPlayer *player) {
         case KEY_LEFT:
             if (player->current_position > 0) {
                 player->current_position--;
+                direction = -1;
             }
             break;
 
         case 's':
         case 'S':
         case KEY_DOWN:
-            if (player->current_line == HEIGHT - 1){
+            if (player->current_line == HEIGHT - 1) {
                 crossy_slide_window(map);
             }
             if (player->current_line < HEIGHT - 1) {
                 player->current_line++;
-                if (player->current_line == HEIGHT - 1){
+                direction = 2;
+                player->score++;
+                if (player->current_line == HEIGHT - 1) {
                     crossy_slide_window(map);
                 }
             }
@@ -174,14 +196,72 @@ void handle_input(CrossyMap *map, CrossyPlayer *player) {
         case KEY_RIGHT:
             if (player->current_position < WIDTH - 1) {
                 player->current_position++;
+                direction = 1;
             }
     }
+
+    return direction;
 }
+
+int handle_collision(CrossyMap *map, CrossyPlayer *player, int direction){
+    int collision = 0;
+    int i = player->current_line;
+    int j = player->current_position;
+
+    //out of the map
+    if (i < 0){
+        return 1;
+    }
+    //differenciate the obstacles
+    switch(map->lines[i].type){
+        case CROSSY_STONE:
+            //illegal move: we go back
+            if (map->lines[i].current_state[j]){
+                switch (direction){
+                    case -1:
+                    player->current_position++;
+                    break;
+                
+                    case 1:
+                    player->current_position--;
+                    break;
+                    
+                    case -2:
+                    player->current_line++;
+                    break;
+                    
+                    case 2:
+                    player->current_line--;
+                    break;
+                }
+            }
+            break;
+        
+        case CROSSY_CAR:
+        case CROSSY_TRUCK:
+            //game over move, end of the game
+            if (map->lines[i].current_state[j]){
+                collision = 1;
+            }
+            break;
+
+        case CROSSY_LOG:
+        case CROSSY_TURTLE:
+            //we need to be on the obstacle not to die in the river
+            if (!(map->lines[i].current_state[j])){
+                collision = 1;
+            }
+            break;
+    }
+
+    return collision;
+}
+
 
 void game_over_screen(void) {
     clear();
     mvprintw(HEIGHT / 2, WIDTH / 2, "Game Over ! Try again next time ;)");
-    mvprintw(HEIGHT / 2, WIDTH / 2, "Press a key to continue...");
+    mvprintw(HEIGHT / 2 + 1, WIDTH / 2, "Press a key to continue...");
     refresh();
     getch();
 }
@@ -190,7 +270,7 @@ void win_screen(void) {
     clear();
     mvprintw(HEIGHT / 2, WIDTH / 2,
              "Congratulations ! You finished the level.");
-    mvprintw(HEIGHT / 2, WIDTH / 2, "Press a key to continue...");
+    mvprintw(HEIGHT / 2 + 1, WIDTH / 2, "Press a key to continue...");
     refresh();
     getch();
 }
