@@ -350,7 +350,7 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
 
 bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
     if (map == NULL) {
-        return;
+        return false;
     }
 
     // Moving down one line
