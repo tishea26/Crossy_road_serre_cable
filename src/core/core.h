@@ -78,9 +78,11 @@ typedef struct CrossyModule {
     /**
      * @brief Slide the window up, generating new lines as needed
      * @param map Pointer to the CrossyMap to update
-     * @param player Pointer to the CrossyPlayer to update (can be NULL if not needed)
+     * @param player Pointer to the CrossyPlayer to update (can be NULL if not
+     * needed)
+     * @return `true` if the player is out of the map, `false` otherwise
      */
-    void (*slide_window)(CrossyMap *map, CrossyPlayer *player);
+    bool (*slide_window)(CrossyMap *map, CrossyPlayer *player);
 
     /* NEXT FUNCTIONS */
     /**

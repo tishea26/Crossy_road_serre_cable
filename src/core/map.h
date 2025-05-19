@@ -94,7 +94,8 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player);
  * @brief Slide the window up, generating new lines as needed
  * @param map Pointer to the Map to update
  * @param player Pointer to the Player to update (can be NULL if not needed)
+ * @return `true` if the player is out of the map, `false` otherwise
  */
-void crossy_slide_window(CrossyMap *map, CrossyPlayer *player);
+bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player);
 
 #endif // CROSSY_CORE_MAP_H
