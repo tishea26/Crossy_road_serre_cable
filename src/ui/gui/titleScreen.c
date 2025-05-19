@@ -50,6 +50,10 @@ int setTitleScreen(SDL_Renderer *renderer, int mode) {
                 // Handle key press to exit the title screen
                 running = 0;
                 mode    = 1; // Set mode to game
+            } else if (event.key.keysym.sym == SDLK_o) {
+                // Handle key press to exit the title screen
+                running = 0;
+                mode    = 2; // Set mode to AI game
             } else if (event.key.keysym.sym == SDLK_ESCAPE) {
                 running = 0;
                 mode    = 3; // Set mode to quit the game

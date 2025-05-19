@@ -68,13 +68,13 @@ int main(void) {
             }
             switch (type) {
                 case 0:
-                    type = setTitleScreen(renderer, &type);
+                    type = setTitleScreen(renderer, type);
                     break;
                 case 1:
-                    type = playGame(renderer, &type);
+                    type = playGame(renderer, type);
                     break;
                 case 2:
-                    type = playGame(renderer, &type);
+                    type = playGame(renderer, type);
                     break;
                 default:
                     break;
