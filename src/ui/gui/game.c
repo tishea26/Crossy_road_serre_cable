@@ -41,7 +41,7 @@ int get_ground_texture(CrossyObstacleType type) {
 
 void create_text(SDL_Renderer *renderer, char *text, int x, int y, int size){
     TTF_Font* crossyFont = TTF_OpenFont("assets/font/crossy.ttf", size);
-    SDL_Color color = {255, 255, 255, 255};
+    SDL_Color color = {0, 0, 0, 255};
     SDL_Surface* surfaceScore = TTF_RenderText_Solid(crossyFont, text, color); 
 
     SDL_Texture* score = SDL_CreateTextureFromSurface(renderer, surfaceScore);
@@ -124,7 +124,9 @@ int playGame(SDL_Renderer *renderer, int mode) {
                     mode  = 3; // Set mode to quit
                     break;
                 case SDL_KEYDOWN:
-                    switch (event.key.keysym.sym) {
+                // Switch for the game keys
+                if (collision <= 0){
+switch (event.key.keysym.sym) {
                         case SDLK_UP:
                             Crossy.move_player(map, player, CROSSY_PLAYER_UP);
                             currentDirection = 0;
@@ -142,7 +144,11 @@ int playGame(SDL_Renderer *renderer, int mode) {
                                                CROSSY_PLAYER_RIGHT);
                             currentDirection = 3;
                             break;
-                        case SDLK_r:
+                        }
+                    
+                }
+                        switch (event.key.keysym.sym){
+                            case SDLK_r:
                             mode = 1;
                             running = 0; // Restart the game
                             break;
@@ -150,7 +156,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                             running = 0;
                             mode   = 0; // Set mode to title screen
                             break;
-                    }
+                        }
                     break;
             }
         }
@@ -257,8 +263,8 @@ int playGame(SDL_Renderer *renderer, int mode) {
             }
         } else {
             // There is a collision, so let's add a death screen hehe
-            create_text(renderer, "Game Over", WIDTH/4, HEIGHT/2, TILE_SIZE/2);
-            create_text(renderer, "Click R to restart", WIDTH/4, HEIGHT/2 + TILE_SIZE/2, TILE_SIZE/2);
+            create_text(renderer, "Game Over", 10, HEIGHT- TILE_SIZE - 10, TILE_SIZE/2);
+            create_text(renderer, "Click R to restart", 10, HEIGHT - TILE_SIZE/2 - 10, TILE_SIZE/2);
         }
 
         // Render the score

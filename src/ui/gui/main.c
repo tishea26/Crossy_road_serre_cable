@@ -44,7 +44,7 @@ int main(void) {
     atexit(IMG_Quit);
 
     SDL_Window *window = SDL_CreateWindow(
-        "Crossy Road Prototype", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        "Blocky Road", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         WIDTH, HEIGHT, SDL_WINDOW_SHOWN);
     if (!window) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in window init: %s",
