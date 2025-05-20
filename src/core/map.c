@@ -36,8 +36,7 @@ static CrossyLine crossy_generate_empty_line(size_t             size,
  * @brief Generate an empty line with the given obstacle type
  * @return Newly generated Line
  */
-static CrossyLine crossy_generate_line_with_type(size_t size,
-                                                 double obstacle_probability,
+static CrossyLine crossy_generate_line_with_type(size_t             size,
                                                  CrossyObstacleType type) {
 
     CrossyLine line = {.type = type, .current_state = NULL};
@@ -48,8 +47,10 @@ static CrossyLine crossy_generate_line_with_type(size_t size,
         exit(EXIT_FAILURE);
     }
 
+    CrossyObstacle obstacle = crossy_type_to_obstacle(type);
+
     // Randomly place obstacles in the line
-    double threshold = obstacle_probability * 100;
+    double threshold = obstacle.probability * 100;
     for (size_t i = 0; i < size; i++) {
         line.current_state[i] = crossy_randint(0, 100) < threshold;
     }
@@ -93,10 +94,9 @@ static CrossyLine crossy_copy_line(size_t size, CrossyLine line) {
  * player is on the given line
  */
 static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
-                                          size_t size,
-                                          double obstacle_probability) {
+                                          size_t size) {
     CrossyObstacle obstacle          = crossy_type_to_obstacle(line.type);
-    double         threshold         = obstacle_probability * 100;
+    double         threshold         = obstacle.probability * 100;
     bool           player_out_of_map = false;
     // The direction changes the way we scan the obstacles
     // to avoid overwriting them
@@ -207,16 +207,19 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
 
     // Generating a first batch of grass
     size_t batch_size = crossy_randint(3, 5);
+
     // Make sure the batch size does not exceed the window size
     batch_size = (batch_size > window_size) ? window_size : batch_size;
+
     // The first line doesn't have any stone
     if (window_size > 0) {
         map->lines[0] = crossy_generate_empty_line(line_size, CROSSY_STONE);
     }
+
     // Generate grass for the following lines
     for (size_t batch_line = 1; batch_line < batch_size; batch_line++) {
         map->lines[batch_line] =
-            crossy_generate_line_with_type(map->line_size, .25, CROSSY_STONE);
+            crossy_generate_line_with_type(map->line_size, CROSSY_STONE);
     }
 
     // Continue generating random lines
@@ -234,7 +237,7 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
         for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
             size_t index = window_offset + batch_line;
             map->lines[index] =
-                crossy_generate_line_with_type(map->line_size, .25, batch_type);
+                crossy_generate_line_with_type(map->line_size, batch_type);
         }
 
         // Move to the next batch
@@ -253,7 +256,7 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
     for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
         size_t index = window_size + batch_line;
         map->lines[index] =
-            crossy_generate_line_with_type(map->line_size, .25, batch_type);
+            crossy_generate_line_with_type(map->line_size, batch_type);
     }
 
     // Initialize remaining_lines with the batch size
@@ -354,7 +357,7 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
         player_out_of_map =
             player_out_of_map ||
             crossy_move_obstacles_in_line(current_line == i ? player : NULL,
-                                          map->lines[i], map->line_size, .2);
+                                          map->lines[i], map->line_size);
     }
 
     return player_out_of_map;
@@ -395,6 +398,6 @@ void crossy_slide_window(CrossyMap *map) {
         // Don't need to free `map->lines[index]` here, because the lines moved
         // down and are still in use
         map->lines[index] =
-            crossy_generate_line_with_type(map->line_size, .25, batch_type);
+            crossy_generate_line_with_type(map->line_size, batch_type);
     }
 }

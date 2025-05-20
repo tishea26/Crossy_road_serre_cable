@@ -59,6 +59,8 @@ typedef struct CrossyObstacle {
      * can't even go on top of the stone so the collision test would not fail.
      */
     bool blocking;
+    /* The probability that the obstacle appears in a line */
+    double probability;
 } CrossyObstacle;
 
 /**

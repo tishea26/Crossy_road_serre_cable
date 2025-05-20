@@ -20,6 +20,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 0;
             obstacle.inverted      = false;
             obstacle.blocking      = true;
+            obstacle.probability   = 0.25;
             break;
         }
         case CROSSY_CAR: {
@@ -28,6 +29,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 2;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
+            obstacle.probability   = 0.20;
             break;
         }
         case CROSSY_TRUCK: {
@@ -36,6 +38,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 3;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
+            obstacle.probability   = 0.15;
             break;
         }
         case CROSSY_LOG: {
@@ -44,6 +47,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 4;
             obstacle.inverted      = true;
             obstacle.blocking      = false;
+            obstacle.probability   = 0.30;
             break;
         }
         case CROSSY_TURTLE: {
@@ -52,6 +56,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 5;
             obstacle.inverted      = true;
             obstacle.blocking      = false;
+            obstacle.probability   = 0.40;
             break;
         }
         default:
@@ -60,6 +65,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 0;
             obstacle.inverted      = false;
             obstacle.blocking      = true;
+            obstacle.probability   = 0.25;
             // Handle invalid type by returning a default obstacle
             break;
     }
