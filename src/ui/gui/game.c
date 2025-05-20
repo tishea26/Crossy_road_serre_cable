@@ -1,3 +1,4 @@
+#include "../../ai/ai.h"
 #include "../../core/core.h"
 #include "../../core/map.h"
 #include "../../core/obstacle.h"
@@ -76,7 +77,7 @@ int get_obstacle_texture(CrossyObstacleType type) {
 }
 
 int playerMoves(SDL_Event *event, CrossyMap *map, CrossyPlayer *player,
-                 int currentDirection) {
+                int currentDirection) {
     switch (event->key.keysym.sym) {
         case SDLK_UP:
             Crossy.move_player(map, player, CROSSY_PLAYER_UP);
@@ -163,12 +164,16 @@ int playGame(SDL_Renderer *renderer, int mode) {
                     // Switch for the game keys
                     if (collision <= 0) {
                         if (mode == 1) {
-                            currentDirection = playerMoves(&event, map, player, currentDirection);
+                            currentDirection = playerMoves(&event, map, player,
+                                                           currentDirection);
                             printf("Player position: %d\n",
                                    player->current_position);
                         }
                         if (mode == 2) {
-                            // AI moves
+                            CrossyPlayerDirection direction = choose_direction(map, player);
+                            Crossy.move_player(map, player, direction);
+                            printf("AI Player position: %d\n",
+                                   player->current_position);
                         }
                     }
                     switch (event.key.keysym.sym) {
@@ -313,7 +318,6 @@ int playGame(SDL_Renderer *renderer, int mode) {
         SDL_RenderPresent(renderer);
         free(scoreInt);
     }
-    // destroy all the textures
     free(textures);
     SDL_DestroyTexture(playerUpTexture);
     SDL_DestroyTexture(playerDownTexture);
@@ -329,6 +333,6 @@ int playGame(SDL_Renderer *renderer, int mode) {
     SDL_DestroyTexture(logTexture);
     Crossy.destroy_player(player);
     Crossy.destroy_map(map);
-    
+
     return mode;
 }
