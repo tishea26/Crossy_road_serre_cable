@@ -86,7 +86,12 @@
         "cstdbool": "c",
         "variant": "c",
         "version": "c",
-        "*.rh": "c"
+        "*.rh": "c",
+        "__config": "c",
+        "__bit_reference": "c",
+        "__hash_table": "c",
+        "__locale": "c",
+        "__split_buffer": "c"
     },
     "conventionalCommits.scopes": [
         "repo",
