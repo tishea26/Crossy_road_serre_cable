@@ -33,9 +33,9 @@ typedef enum CrossyPlayerDirection {
  */
 typedef struct CrossyPlayer {
     /* The line the player is currently in */
-    unsigned int current_line;
+    size_t current_line;
     /* The position of the player in the current line */
-    unsigned int current_position;
+    size_t current_position;
     /* Total number of lines the player crossed */
     size_t score;
 } CrossyPlayer;

@@ -356,7 +356,7 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
     // Player management
     // If the player is on an inverted obstacle, we need to move the player
     // alongside the obstacle
-    unsigned int current_line =
+    size_t current_line =
         player != NULL ? player->current_line : map->window_size + 1;
     bool player_out_of_map = false;
 

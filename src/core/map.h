@@ -55,9 +55,9 @@ typedef struct CrossyMap {
     /* The actual lines data */
     CrossyLine *lines;
     /* Current tick */
-    unsigned int tick;
+    size_t tick;
     /* The maximum value of the tick before getting reset */
-    unsigned int max_tick;
+    size_t max_tick;
 } CrossyMap;
 
 /**
