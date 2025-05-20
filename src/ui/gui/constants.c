@@ -5,7 +5,7 @@ const int WIDTH         = 1280;
 const int HEIGHT        = 900;
 
 // Size of the different types of tiles
-const int TILE_SIZE     = 50;
+const int TILE_SIZE     = 64;
 const int TILE_OFFSET_X = TILE_SIZE / 2;
 const int TILE_OFFSET_Y = TILE_OFFSET_X / 2;
 

@@ -50,6 +50,7 @@ void create_text(SDL_Renderer *renderer, char *text, int x, int y, int size) {
     SDL_RenderCopy(renderer, score, NULL, &textRect);
     SDL_FreeSurface(surfaceScore);
     SDL_DestroyTexture(score);
+    TTF_CloseFont(crossyFont);
 }
 
 int get_obstacle_texture(CrossyObstacleType type) {
@@ -166,14 +167,10 @@ int playGame(SDL_Renderer *renderer, int mode) {
                         if (mode == 1) {
                             currentDirection = playerMoves(&event, map, player,
                                                            currentDirection);
-                            printf("Player position: %d\n",
-                                   player->current_position);
                         }
                         if (mode == 2) {
                             CrossyPlayerDirection direction = choose_direction(map, player);
                             Crossy.move_player(map, player, direction);
-                            printf("AI Player position: %d\n",
-                                   player->current_position);
                         }
                     }
                     switch (event.key.keysym.sym) {
