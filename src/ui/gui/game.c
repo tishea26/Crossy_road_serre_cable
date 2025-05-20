@@ -311,6 +311,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
 
         // Present the rendered frame
         SDL_RenderPresent(renderer);
+        free(scoreInt);
     }
     // destroy all the textures
     free(textures);
