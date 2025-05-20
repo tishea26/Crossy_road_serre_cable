@@ -251,14 +251,9 @@ describe(map) {
 
         // Position player at edge of map based on obstacle direction
         // & set an obstacle under the player
-        size_t index;
-        if (map->lines[player->current_line].direction == CROSSY_MOVE_LEFT) {
-            index = 0; // Left
-        } else {
-            index = line_size - 1; // Right
-        }
-        player->current_position                              = index;
-        map->lines[player->current_line].current_state[index] = true;
+        map->lines[player->current_line].direction        = CROSSY_MOVE_LEFT;
+        player->current_position                          = 0;
+        map->lines[player->current_line].current_state[0] = true;
 
         // Ensure movement happens
         map->tick = map->max_tick;
