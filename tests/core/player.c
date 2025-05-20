@@ -41,6 +41,13 @@ describe(player) {
         CrossyMap    *map       = crossy_create_map(window, line_size);
         CrossyPlayer *player    = crossy_create_player(map);
 
+        // Empty the map
+        for (size_t i = 0; i < map->window_size; i++) {
+            for (size_t j = 0; j < map->line_size; j++) {
+                map->lines[i].current_state[j] = false;
+            }
+        }
+
         // Store initial position
         size_t init_line = player->current_line;
         size_t init_pos  = player->current_position;
