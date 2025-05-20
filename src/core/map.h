@@ -30,6 +30,8 @@ typedef struct CrossyPlayer CrossyPlayer;
 typedef struct CrossyLine {
     /* The type of obstacles to find in the line */
     CrossyObstacleType type;
+    /* The direction of the obstacles */
+    CrossyObstacleMovement direction;
     /* If an obstacle is currently at the given index */
     bool *current_state;
 } CrossyLine;

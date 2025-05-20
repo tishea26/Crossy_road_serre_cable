@@ -42,8 +42,8 @@ typedef enum CrossyObstacleMovement {
 typedef struct CrossyObstacle {
     /* The type of the obstacle */
     CrossyObstacleType type;
-    /* Moving direction of the obstacle */
-    CrossyObstacleMovement direction;
+    /* If the obstacle shouldn't move */
+    bool fixed;
     /*
     The number of ticks before the obstacle move by one cell.
     This value is ignored if `CrossyObstacle.direction == CROSSY_NO_MOVE`

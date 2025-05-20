@@ -16,7 +16,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
     switch (type) {
         case CROSSY_STONE: {
             obstacle.type          = CROSSY_STONE;
-            obstacle.direction     = CROSSY_NO_MOVE;
+            obstacle.fixed         = true;
             obstacle.tick_interval = 0;
             obstacle.inverted      = false;
             obstacle.blocking      = true;
@@ -25,7 +25,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
         }
         case CROSSY_CAR: {
             obstacle.type          = CROSSY_CAR;
-            obstacle.direction     = CROSSY_MOVE_LEFT;
+            obstacle.fixed         = false;
             obstacle.tick_interval = 2;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
@@ -34,7 +34,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
         }
         case CROSSY_TRUCK: {
             obstacle.type          = CROSSY_TRUCK;
-            obstacle.direction     = CROSSY_MOVE_LEFT;
+            obstacle.fixed         = false;
             obstacle.tick_interval = 3;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
@@ -43,7 +43,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
         }
         case CROSSY_LOG: {
             obstacle.type          = CROSSY_LOG;
-            obstacle.direction     = CROSSY_MOVE_RIGHT;
+            obstacle.fixed         = false;
             obstacle.tick_interval = 4;
             obstacle.inverted      = true;
             obstacle.blocking      = false;
@@ -52,7 +52,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
         }
         case CROSSY_TURTLE: {
             obstacle.type          = CROSSY_TURTLE;
-            obstacle.direction     = CROSSY_MOVE_RIGHT;
+            obstacle.fixed         = false;
             obstacle.tick_interval = 5;
             obstacle.inverted      = true;
             obstacle.blocking      = false;
@@ -61,7 +61,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
         }
         default:
             obstacle.type          = CROSSY_STONE;
-            obstacle.direction     = CROSSY_NO_MOVE;
+            obstacle.fixed         = true;
             obstacle.tick_interval = 0;
             obstacle.inverted      = false;
             obstacle.blocking      = true;

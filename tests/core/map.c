@@ -152,7 +152,7 @@ describe(map) {
 
         CrossyObstacle obstacle =
             crossy_type_to_obstacle(map->lines[test_line].type);
-        CrossyObstacleMovement direction = obstacle.direction;
+        CrossyObstacleMovement direction = map->lines[test_line].direction;
 
         // Reset tick to ensure movement happens
         map->tick = 0;
@@ -208,7 +208,8 @@ describe(map) {
 
         CrossyObstacle obstacle =
             crossy_type_to_obstacle(map->lines[player->current_line].type);
-        CrossyObstacleMovement direction = obstacle.direction;
+        CrossyObstacleMovement direction =
+            map->lines[player->current_line].direction;
 
         // Reset tick to ensure movement happens
         map->tick = 0;
@@ -254,7 +255,7 @@ describe(map) {
 
         // Position player at edge of map based on obstacle direction
         // & set an obstacle under the player
-        if (obstacle.direction == CROSSY_MOVE_LEFT) {
+        if (map->lines[player->current_line].direction == CROSSY_MOVE_LEFT) {
             player->current_position                          = 0; // Left
             map->lines[player->current_line].current_state[0] = true;
         } else {
