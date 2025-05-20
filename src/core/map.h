@@ -30,6 +30,8 @@ typedef struct CrossyPlayer CrossyPlayer;
 typedef struct CrossyLine {
     /* The type of obstacles to find in the line */
     CrossyObstacleType type;
+    /* The direction of the obstacles */
+    CrossyObstacleMovement direction;
     /* If an obstacle is currently at the given index */
     bool *current_state;
 } CrossyLine;
@@ -53,9 +55,9 @@ typedef struct CrossyMap {
     /* The actual lines data */
     CrossyLine *lines;
     /* Current tick */
-    unsigned int tick;
+    size_t tick;
     /* The maximum value of the tick before getting reset */
-    unsigned int max_tick;
+    size_t max_tick;
 } CrossyMap;
 
 /**

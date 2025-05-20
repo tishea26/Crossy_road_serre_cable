@@ -41,8 +41,8 @@ void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
         return;
     }
 
-    unsigned int new_line     = player->current_line;
-    unsigned int new_position = player->current_position;
+    size_t new_line     = player->current_line;
+    size_t new_position = player->current_position;
 
     switch (direction) {
         case CROSSY_PLAYER_UP:
