@@ -8,11 +8,13 @@
 #if SDL_ROOT_IS_INCLUDED
 #include <SDL.h>
 #include <SDL_image.h>
+#include <SDL_ttf.h>
 #else
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
 #endif
-#include <SDL2_gfxPrimitives.h>
+#include <SDL2/SDL2_gfxPrimitives.h>
 
 int setTitleScreen(SDL_Renderer *renderer, int mode) {
 
