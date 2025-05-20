@@ -95,7 +95,7 @@ describe(map) {
         crossy_destroy_map(map);
         map = NULL; // Avoid dangling pointer
     }
-s
+
     it("should move obstacles correctly") {
         size_t     window    = 5;
         size_t     line_size = 10;
