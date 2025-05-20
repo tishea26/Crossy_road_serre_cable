@@ -30,6 +30,8 @@ typedef struct CrossyPlayer CrossyPlayer;
 typedef struct CrossyLine {
     /* The type of obstacles to find in the line */
     CrossyObstacleType type;
+    /* The direction of the obstacles */
+    CrossyObstacleMovement direction;
     /* If an obstacle is currently at the given index */
     bool *current_state;
 } CrossyLine;
@@ -53,9 +55,9 @@ typedef struct CrossyMap {
     /* The actual lines data */
     CrossyLine *lines;
     /* Current tick */
-    unsigned int tick;
+    size_t tick;
     /* The maximum value of the tick before getting reset */
-    unsigned int max_tick;
+    size_t max_tick;
 } CrossyMap;
 
 /**
@@ -93,7 +95,9 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player);
 /**
  * @brief Slide the window up, generating new lines as needed
  * @param map Pointer to the Map to update
+ * @param player Pointer to the Player to update (can be NULL if not needed)
+ * @return `true` if the player is out of the map, `false` otherwise
  */
-void crossy_slide_window(CrossyMap *map);
+bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player);
 
 #endif // CROSSY_CORE_MAP_H
