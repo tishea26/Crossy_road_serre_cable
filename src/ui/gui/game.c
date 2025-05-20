@@ -184,10 +184,8 @@ int playGame(SDL_Renderer *renderer, int mode) {
             }
         }
         if (player->current_line == HEIGHT / TILE_SIZE) {
-            Crossy.slide_window(map);
-            Crossy.slide_window(map);
-            Crossy.move_player(map, player, CROSSY_PLAYER_DOWN);
-            Crossy.move_player(map, player, CROSSY_PLAYER_DOWN);
+            Crossy.slide_window(map, player);
+            Crossy.slide_window(map, player);
         }
         bool playerCollision = Crossy.colliding(map, player);
         if (playerCollision) {
@@ -221,6 +219,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
             for (int x = 0; x < WIDTH_TILES; x++) {
                 // If the tile is an obstacle
                 if (map->lines[y].current_state[x]) {
+                    CrossyLine currentLine = map->lines[y];
                     double         offset = 0;
                     CrossyObstacle currObstacle =
                         Crossy.type_to_obstacle(map->lines[y].type);
@@ -229,7 +228,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                                  (map->tick % currObstacle.tick_interval);
                         offset += (TILE_OFFSET_X / currObstacle.tick_interval) /
                                   OBSTACLES_TICK_RATE * obstacle_current_tick;
-                        offset *= (currObstacle.direction == CROSSY_MOVE_LEFT)
+                        offset *= (currentLine.direction == CROSSY_MOVE_LEFT)
                                       ? -1
                                       : 1;
                     }
@@ -248,6 +247,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                 if (player->current_position == x &&
                     player->current_line == y) {
 
+                        CrossyLine currentLine = map->lines[y];
                     int                playerObstacleOffset = 0;
                     int                playerElevation      = 0;
                     CrossyObstacleType playerObstacleType =
@@ -264,7 +264,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                             (TILE_OFFSET_X / currObstacle.tick_interval) /
                             OBSTACLES_TICK_RATE * obstacle_current_tick;
                         playerObstacleOffset *=
-                            (currObstacle.direction == CROSSY_MOVE_LEFT) ? -1
+                            (currentLine.direction == CROSSY_MOVE_LEFT) ? -1
                                                                          : 1;
                         playerElevation = TILE_OFFSET_Y;
                     }
