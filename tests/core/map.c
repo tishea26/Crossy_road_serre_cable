@@ -249,23 +249,19 @@ describe(map) {
             map->lines[player->current_line].current_state[i] = false;
         }
 
-        // Get obstacle direction
-        CrossyObstacle obstacle =
-            crossy_type_to_obstacle(map->lines[player->current_line].type);
-
         // Position player at edge of map based on obstacle direction
         // & set an obstacle under the player
+        size_t index;
         if (map->lines[player->current_line].direction == CROSSY_MOVE_LEFT) {
-            player->current_position                          = 0; // Left
-            map->lines[player->current_line].current_state[0] = true;
+            index = 0; // Left
         } else {
-            player->current_position = line_size - 1; // Right
-            map->lines[player->current_line].current_state[line_size - 1] =
-                true;
+            index = line_size - 1; // Right
         }
+        player->current_position                              = index;
+        map->lines[player->current_line].current_state[index] = true;
 
-        // Reset tick to ensure movement happens
-        map->tick = 0;
+        // Ensure movement happens
+        map->tick = map->max_tick;
 
         // Move obstacles - this should push player out of bounds
         bool result = crossy_move_obstacles(map, player);
