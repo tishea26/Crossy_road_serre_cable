@@ -60,9 +60,11 @@ describe(map) {
 
     it("should slide window correctly") {
         // Create a test map
-        size_t     window    = 5;
-        size_t     line_size = 10;
-        CrossyMap *map       = crossy_create_map(window, line_size);
+        size_t        window    = 5;
+        size_t        line_size = 10;
+        CrossyMap    *map       = crossy_create_map(window, line_size);
+        CrossyPlayer *player    = crossy_create_player(map);
+        player->current_line    = 2;
 
         // Store original line types for comparison
         CrossyObstacleType original_types[window + map->remaining_lines];
@@ -73,7 +75,7 @@ describe(map) {
         size_t original_remaining = map->remaining_lines;
 
         // Slide window and verify that lines have shifted
-        crossy_slide_window(map);
+        crossy_slide_window(map, player);
 
         // Verify the lines shifted correctly (line 1 becomes line 0, etc.)
         for (size_t i = 0; i < window + map->remaining_lines - 1; i++) {
@@ -88,6 +90,8 @@ describe(map) {
             assert(map->remaining_lines > 0);
         }
 
+        crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
         map = NULL; // Avoid dangling pointer
     }

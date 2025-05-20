@@ -348,9 +348,9 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
     return player_out_of_map;
 }
 
-void crossy_slide_window(CrossyMap *map) {
+bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
     if (map == NULL) {
-        return;
+        return false;
     }
 
     // Moving down one line
@@ -361,9 +361,18 @@ void crossy_slide_window(CrossyMap *map) {
 
     // Decreasing the current batch
     map->remaining_lines--;
+
+    // Moving the player down
+    if (player != NULL) {
+        if (player->current_line == 0) {
+            return false; // The player is out of the map
+        }
+        player->current_line--;
+    }
+
     // If the current batch is not empty, we just move down the lines
     if (map->remaining_lines > 0)
-        return;
+        return true;
 
     // Generating new lines
     size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
@@ -385,4 +394,5 @@ void crossy_slide_window(CrossyMap *map) {
         map->lines[index] =
             crossy_generate_line_with_type(map->line_size, .25, batch_type);
     }
+    return true;
 }
