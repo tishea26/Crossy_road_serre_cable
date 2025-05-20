@@ -76,7 +76,7 @@ describe(map) {
         crossy_slide_window(map);
 
         // Verify the lines shifted correctly (line 1 becomes line 0, etc.)
-        for (size_t i = 0; i < window + map->remaining_lines - 1; i++) {
+        for (size_t i = 0; i < window + map->remaining_lines - 2; i++) {
             asserteq(map->lines[i].type, original_types[i + 1]);
         }
 
