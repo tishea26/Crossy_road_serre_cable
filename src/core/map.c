@@ -11,14 +11,13 @@
  */
 
 /**
- * @brief Generate an empty line with random obstacle type
+ * @brief Generate an empty line
  * @return Newly generated Line
  */
-static CrossyLine crossy_generate_line(size_t size,
-                                       double obstacle_probability) {
+static CrossyLine crossy_generate_empty_line(size_t             size,
+                                             CrossyObstacleType type) {
 
-    CrossyLine line = {.type          = crossy_random_obstacle_type(),
-                       .current_state = NULL};
+    CrossyLine line = {.type = type, .current_state = NULL};
 
     line.current_state = malloc(sizeof(bool) * size);
     if (!line.current_state) {
@@ -26,10 +25,8 @@ static CrossyLine crossy_generate_line(size_t size,
         exit(EXIT_FAILURE);
     }
 
-    // Randomly place obstacles in the line
-    double threshold = obstacle_probability * 100;
     for (size_t i = 0; i < size; i++) {
-        line.current_state[i] = crossy_randint(0, 100) < threshold;
+        line.current_state[i] = false;
     }
 
     return line;
@@ -208,7 +205,22 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-    size_t window_offset = 0;
+    // Generating a first batch of grass
+    size_t batch_size = crossy_randint(3, 5);
+    // Make sure the batch size does not exceed the window size
+    batch_size = (batch_size > window_size) ? window_size : batch_size;
+    // The first line doesn't have any stone
+    if (window_size > 0) {
+        map->lines[0] = crossy_generate_empty_line(line_size, CROSSY_STONE);
+    }
+    // Generate grass for the following lines
+    for (size_t batch_line = 1; batch_line < batch_size; batch_line++) {
+        map->lines[batch_line] =
+            crossy_generate_line_with_type(map->line_size, .25, CROSSY_STONE);
+    }
+
+    // Continue generating random lines
+    size_t window_offset = batch_size;
     while (window_offset < window_size) {
         // Batch size for this iteration
         size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
@@ -234,7 +246,7 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
     // displayed, but will be used when the player moves up
 
     // Batch size for this iteration
-    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
+    batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
 
     // For each line in the batch, create a new line with the same type
     CrossyObstacleType batch_type = crossy_random_obstacle_type();
