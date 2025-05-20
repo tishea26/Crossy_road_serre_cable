@@ -90,10 +90,12 @@ describe(map) {
             assert(map->remaining_lines > 0);
         }
 
+        crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
         map = NULL; // Avoid dangling pointer
     }
-
+s
     it("should move obstacles correctly") {
         size_t     window    = 5;
         size_t     line_size = 10;
