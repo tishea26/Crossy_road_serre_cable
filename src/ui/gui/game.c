@@ -11,6 +11,7 @@
 #include <SDL_image.h>
 #include <SDL_ttf.h>
 #else
+#include "game.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
@@ -100,6 +101,17 @@ int playerMoves(SDL_Event *event, CrossyMap *map, CrossyPlayer *player,
     return currentDirection;
 }
 
+void renderScore(CrossyPlayer *player, SDL_Renderer *renderer) {
+    // Render the score
+    char *scoreInt = malloc(sizeof(char) * 6);
+    sprintf(scoreInt, "%ld", player->score);
+    create_text(renderer, scoreInt, 10, 0, TILE_SIZE / 2);
+
+    // Present the rendered frame
+    SDL_RenderPresent(renderer);
+    free(scoreInt);
+}
+
 int playGame(SDL_Renderer *renderer, int mode) {
 
     SDL_Texture *playerUpTexture =
@@ -169,7 +181,8 @@ int playGame(SDL_Renderer *renderer, int mode) {
                                                            currentDirection);
                         }
                         if (mode == 2) {
-                            CrossyPlayerDirection direction = choose_direction(map, player);
+                            CrossyPlayerDirection direction =
+                                choose_direction(map, player);
                             Crossy.move_player(map, player, direction);
                         }
                     }
@@ -185,10 +198,19 @@ int playGame(SDL_Renderer *renderer, int mode) {
                     break;
             }
         }
+        int maxCountdown   = 50;
+        int offsetCameraX  = 0;
+        int offsetCameraY  = 0;
+        int countdownSlide = 0;
         if (player->current_line == HEIGHT / TILE_SIZE) {
-            Crossy.slide_window(map, player);
+            countdownSlide = maxCountdown;
             Crossy.slide_window(map, player);
         }
+        if (countdownSlide > 0) {
+            countdownSlide--;
+        }
+        offsetCameraX = TILE_SIZE / maxCountdown * countdownSlide;
+        offsetCameraY = TILE_SIZE / maxCountdown * countdownSlide;
         bool playerCollision = Crossy.colliding(map, player);
         if (playerCollision) {
             // Handle collision
@@ -205,86 +227,11 @@ int playGame(SDL_Renderer *renderer, int mode) {
             collideColorFactor--;
         }
 
-        // Render map (basic tiles)
-        for (int y = HEIGTH_TILES - 1; y >= 0; y--) {
-            for (int x = 0; x < WIDTH_TILES; x++) {
-                SDL_Rect tileRect   = {x * TILE_OFFSET_X + (TILE_OFFSET_X * y),
-                                       HEIGHT / 2 - y * TILE_OFFSET_Y +
-                                           (TILE_OFFSET_Y * x),
-                                       TILE_SIZE, TILE_SIZE};
-                int      grdTexture = get_ground_texture(map->lines[y].type);
-                SDL_RenderCopy(renderer, textures[grdTexture], NULL, &tileRect);
-            }
-        }
+        renderMapTiles(map, renderer, textures, offsetCameraX, offsetCameraY);
 
-        for (int y = HEIGTH_TILES - 1; y >= 0; y--) {
-            for (int x = 0; x < WIDTH_TILES; x++) {
-                // If the tile is an obstacle
-                if (map->lines[y].current_state[x]) {
-                    CrossyLine currentLine = map->lines[y];
-                    double         offset = 0;
-                    CrossyObstacle currObstacle =
-                        Crossy.type_to_obstacle(map->lines[y].type);
-                    if (currObstacle.tick_interval != 0) {
-                        offset = (TILE_OFFSET_X / currObstacle.tick_interval) *
-                                 (map->tick % currObstacle.tick_interval);
-                        offset += (TILE_OFFSET_X / currObstacle.tick_interval) /
-                                  OBSTACLES_TICK_RATE * obstacle_current_tick;
-                        offset *= (currentLine.direction == CROSSY_MOVE_LEFT)
-                                      ? -1
-                                      : 1;
-                    }
-                    int textureIndex = get_obstacle_texture(map->lines[y].type);
-                    SDL_Texture *texture  = textures[textureIndex];
-                    SDL_Rect     tileRect = {
-                        x * TILE_OFFSET_X + (TILE_OFFSET_X * y) + offset,
-                        HEIGHT / 2 - y * TILE_OFFSET_Y + (TILE_OFFSET_Y * x) -
-                            TILE_OFFSET_X + offset / 2,
-                        TILE_SIZE, TILE_SIZE};
-
-                    SDL_RenderCopy(renderer, texture, NULL, &tileRect);
-                }
-                // Si la position actuelle dans la boucle est la même que celle
-                // du joueur
-                if (player->current_position == x &&
-                    player->current_line == y) {
-
-                        CrossyLine currentLine = map->lines[y];
-                    int                playerObstacleOffset = 0;
-                    int                playerElevation      = 0;
-                    CrossyObstacleType playerObstacleType =
-                        map->lines[player->current_line].type;
-                    CrossyObstacle currObstacle =
-                        Crossy.type_to_obstacle(playerObstacleType);
-                    // Si l'obstacle est un obstacle mobile (Log ou Turtle)
-                    if (playerObstacleType == CROSSY_TURTLE ||
-                        playerObstacleType == CROSSY_LOG) {
-                        playerObstacleOffset =
-                            (TILE_OFFSET_X / currObstacle.tick_interval) *
-                            (map->tick % currObstacle.tick_interval);
-                        playerObstacleOffset +=
-                            (TILE_OFFSET_X / currObstacle.tick_interval) /
-                            OBSTACLES_TICK_RATE * obstacle_current_tick;
-                        playerObstacleOffset *=
-                            (currentLine.direction == CROSSY_MOVE_LEFT) ? -1
-                                                                         : 1;
-                        playerElevation = TILE_OFFSET_Y;
-                    }
-                    // Render player
-                    SDL_Rect playerRect = {
-                        player->current_position * TILE_OFFSET_X +
-                            (TILE_OFFSET_X * player->current_line) +
-                            playerObstacleOffset,
-                        HEIGHT / 2 - player->current_line * TILE_OFFSET_Y +
-                            (TILE_OFFSET_Y * player->current_position) -
-                            TILE_OFFSET_X + playerObstacleOffset / 2 -
-                            playerElevation,
-                        PLAYER_SIZE_X, PLAYER_SIZE_Y};
-                    SDL_RenderCopy(renderer, playerTextures[currentDirection],
-                                   NULL, &playerRect);
-                }
-            }
-        }
+        renderObstaclesAndPlayer(map, obstacle_current_tick, textures, renderer,
+                                 player, playerTextures, currentDirection,
+                                 offsetCameraX, offsetCameraY);
 
         SDL_Delay(DELAY); // Delay to control frame rate
         // If the player didn't die, move the obstacles
@@ -306,14 +253,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                         HEIGHT - TILE_SIZE / 2 - 10, TILE_SIZE / 2);
         }
 
-        // Render the score
-        char *scoreInt = malloc(sizeof(char) * 6);
-        sprintf(scoreInt, "%ld", player->score);
-        create_text(renderer, scoreInt, 10, 0, TILE_SIZE / 2);
-
-        // Present the rendered frame
-        SDL_RenderPresent(renderer);
-        free(scoreInt);
+        renderScore(player, renderer);
     }
     free(textures);
     SDL_DestroyTexture(playerUpTexture);
@@ -332,4 +272,102 @@ int playGame(SDL_Renderer *renderer, int mode) {
     Crossy.destroy_map(map);
 
     return mode;
+}
+void renderObstaclesAndPlayer(CrossyMap *map, int obstacle_current_tick,
+                              SDL_Texture **textures, SDL_Renderer *renderer,
+                              CrossyPlayer *player,
+                              SDL_Texture  *playerTextures[4],
+                              int currentDirection, int offsetCameraX,
+                              int offsetCameraY) {
+    for (int y = HEIGTH_TILES - 1; y >= 0; y--) {
+        for (int x = 0; x < WIDTH_TILES; x++) {
+            // If the tile is an obstacle
+            if (map->lines[y].current_state[x]) {
+                renderObstacle(map, y, obstacle_current_tick, textures, x,
+                               renderer, offsetCameraX, offsetCameraY);
+            }
+            // Si la position actuelle dans la boucle est la même que celle
+            // du joueur
+            if (player->current_position == x && player->current_line == y) {
+
+                CrossyLine         currentLine          = map->lines[y];
+                int                playerObstacleOffset = 0;
+                int                playerElevation      = 0;
+                CrossyObstacleType playerObstacleType =
+                    map->lines[player->current_line].type;
+                CrossyObstacle currObstacle =
+                    Crossy.type_to_obstacle(playerObstacleType);
+
+                // Si l'obstacle est un obstacle mobile (Log ou Turtle)
+                if (playerObstacleType == CROSSY_TURTLE ||
+                    playerObstacleType == CROSSY_LOG) {
+                    playerObstacleOffset =
+                        (TILE_OFFSET_X / currObstacle.tick_interval) *
+                        (map->tick % currObstacle.tick_interval);
+                    playerObstacleOffset +=
+                        (TILE_OFFSET_X / currObstacle.tick_interval) /
+                        OBSTACLES_TICK_RATE * obstacle_current_tick;
+                    playerObstacleOffset *=
+                        (currentLine.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
+                    playerElevation = TILE_OFFSET_Y;
+                }
+
+                renderPlayer(player, playerObstacleOffset, playerElevation,
+                             renderer, playerTextures, currentDirection, offsetCameraX, offsetCameraY);
+            }
+        }
+    }
+}
+void renderMapTiles(CrossyMap *map, SDL_Renderer *renderer,
+                    SDL_Texture **textures, int offsetCameraX,
+                    int offsetCameraY) {
+    // Render map (basic tiles)
+    for (int y = HEIGTH_TILES - 1; y >= 0; y--) {
+        for (int x = 0; x < WIDTH_TILES; x++) {
+            SDL_Rect tileRect = {
+                x * TILE_OFFSET_X + (TILE_OFFSET_X * y) + offsetCameraX,
+                HEIGHT / 2 - y * TILE_OFFSET_Y + (TILE_OFFSET_Y * x) -
+                    TILE_OFFSET_X + offsetCameraY,
+                TILE_SIZE, TILE_SIZE};
+            int grdTexture = get_ground_texture(map->lines[y].type);
+            SDL_RenderCopy(renderer, textures[grdTexture], NULL, &tileRect);
+        }
+    }
+}
+void renderObstacle(CrossyMap *map, int y, int obstacle_current_tick,
+                    SDL_Texture **textures, int x, SDL_Renderer *renderer, int offsetCameraX, int offsetCameraY) {
+    CrossyLine     currentLine  = map->lines[y];
+    double         offset       = 0;
+    CrossyObstacle currObstacle = Crossy.type_to_obstacle(map->lines[y].type);
+    if (currObstacle.tick_interval != 0) {
+        offset = (TILE_OFFSET_X / currObstacle.tick_interval) *
+                 (map->tick % currObstacle.tick_interval);
+        offset += (TILE_OFFSET_X / currObstacle.tick_interval) /
+                  OBSTACLES_TICK_RATE * obstacle_current_tick;
+        offset *= (currentLine.direction == CROSSY_MOVE_LEFT) ? -1 : 1;
+    }
+    int          textureIndex = get_obstacle_texture(map->lines[y].type);
+    SDL_Texture *texture      = textures[textureIndex];
+    SDL_Rect     tileRect = {x * TILE_OFFSET_X + (TILE_OFFSET_X * y) + offset +
+                                 offsetCameraX,
+                             HEIGHT / 2 - y * TILE_OFFSET_Y + (TILE_OFFSET_Y * x) -
+                                 TILE_OFFSET_X + offset / 2 + offsetCameraY,
+                             TILE_SIZE, TILE_SIZE};
+
+    SDL_RenderCopy(renderer, texture, NULL, &tileRect);
+}
+void renderPlayer(CrossyPlayer *player, int playerObstacleOffset,
+                  int playerElevation, SDL_Renderer *renderer,
+                  SDL_Texture *playerTextures[4], int currentDirection, int offsetCameraX,
+                  int offsetCameraY) {
+    // Render player
+    SDL_Rect playerRect = {
+        player->current_position * TILE_OFFSET_X +
+            (TILE_OFFSET_X * player->current_line) + playerObstacleOffset + offsetCameraX,
+        HEIGHT / 2 - player->current_line * TILE_OFFSET_Y +
+            (TILE_OFFSET_Y * player->current_position) - TILE_OFFSET_X +
+            playerObstacleOffset / 2 - playerElevation + offsetCameraY,
+        PLAYER_SIZE_X, PLAYER_SIZE_Y};
+    SDL_RenderCopy(renderer, playerTextures[currentDirection], NULL,
+                   &playerRect);
 }
