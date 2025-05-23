@@ -153,6 +153,14 @@ int playGame(SDL_Renderer *renderer, int mode) {
     int       obstacle_current_tick = 0;
     int       player_current_tick   = 0;
     int       collideColorFactor    = 0;
+
+    int sizeTab = 5;
+    int playerPositionArray[sizeTab][2];
+    int playerCursor = 0;
+    for(int i = 0; i < sizeTab; i++){
+        playerPositionArray[i][0] = 0;
+        playerPositionArray[i][1] = 0;
+    } 
     while (running) {
         // Handle events
         while (SDL_PollEvent(&event)) {
@@ -270,15 +278,33 @@ int playGame(SDL_Renderer *renderer, int mode) {
                                                                          : 1;
                         playerElevation = TILE_OFFSET_Y;
                     }
-                    // Render player
-                    SDL_Rect playerRect = {
-                        player->current_position * TILE_OFFSET_X +
+
+                    int posX = player->current_position * TILE_OFFSET_X +
                             (TILE_OFFSET_X * player->current_line) +
-                            playerObstacleOffset,
-                        HEIGHT / 2 - player->current_line * TILE_OFFSET_Y +
+                            playerObstacleOffset;
+                    int posY = HEIGHT / 2 - player->current_line * TILE_OFFSET_Y +
                             (TILE_OFFSET_Y * player->current_position) -
                             TILE_OFFSET_X + playerObstacleOffset / 2 -
-                            playerElevation,
+                            playerElevation;
+                    // We add the new position
+                    playerPositionArray[playerCursor][0] = posX;
+                    playerPositionArray[playerCursor][1] = posY;
+                    playerCursor++;
+                    if (playerCursor >= sizeTab){
+                        playerCursor = 0;
+                    }
+                    int posMeanX = 0;
+                    int posMeanY = 0;
+                    for(int i = 0; i < sizeTab; i++){
+                        posMeanX += playerPositionArray[i][0];
+                        posMeanY += playerPositionArray[i][1];
+                    }
+                    posMeanX /= sizeTab;
+                    posMeanY /= sizeTab;
+                    // Render player
+                    SDL_Rect playerRect = {
+                        posMeanX,
+                        posMeanY,
                         PLAYER_SIZE_X, PLAYER_SIZE_Y};
                     SDL_RenderCopy(renderer, playerTextures[currentDirection],
                                    NULL, &playerRect);
