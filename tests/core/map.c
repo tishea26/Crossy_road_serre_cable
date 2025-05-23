@@ -60,9 +60,11 @@ describe(map) {
 
     it("should slide window correctly") {
         // Create a test map
-        size_t     window    = 5;
-        size_t     line_size = 10;
-        CrossyMap *map       = crossy_create_map(window, line_size);
+        size_t        window    = 5;
+        size_t        line_size = 10;
+        CrossyMap    *map       = crossy_create_map(window, line_size);
+        CrossyPlayer *player    = crossy_create_player(map);
+        player->current_line    = 2;
 
         // Store original line types for comparison
         CrossyObstacleType original_types[window + map->remaining_lines];
@@ -73,10 +75,10 @@ describe(map) {
         size_t original_remaining = map->remaining_lines;
 
         // Slide window and verify that lines have shifted
-        crossy_slide_window(map);
+        crossy_slide_window(map, player);
 
         // Verify the lines shifted correctly (line 1 becomes line 0, etc.)
-        for (size_t i = 0; i < window + map->remaining_lines - 1; i++) {
+        for (size_t i = 0; i < window + map->remaining_lines - 2; i++) {
             asserteq(map->lines[i].type, original_types[i + 1]);
         }
 
@@ -88,6 +90,8 @@ describe(map) {
             assert(map->remaining_lines > 0);
         }
 
+        crossy_destroy_player(player);
+        player = NULL;
         crossy_destroy_map(map);
         map = NULL; // Avoid dangling pointer
     }
@@ -152,7 +156,7 @@ describe(map) {
 
         CrossyObstacle obstacle =
             crossy_type_to_obstacle(map->lines[test_line].type);
-        CrossyObstacleMovement direction = obstacle.direction;
+        CrossyObstacleMovement direction = map->lines[test_line].direction;
 
         // Reset tick to ensure movement happens
         map->tick = 0;
@@ -208,7 +212,8 @@ describe(map) {
 
         CrossyObstacle obstacle =
             crossy_type_to_obstacle(map->lines[player->current_line].type);
-        CrossyObstacleMovement direction = obstacle.direction;
+        CrossyObstacleMovement direction =
+            map->lines[player->current_line].direction;
 
         // Reset tick to ensure movement happens
         map->tick = 0;
@@ -248,23 +253,14 @@ describe(map) {
             map->lines[player->current_line].current_state[i] = false;
         }
 
-        // Get obstacle direction
-        CrossyObstacle obstacle =
-            crossy_type_to_obstacle(map->lines[player->current_line].type);
-
         // Position player at edge of map based on obstacle direction
         // & set an obstacle under the player
-        if (obstacle.direction == CROSSY_MOVE_LEFT) {
-            player->current_position                          = 0; // Left
-            map->lines[player->current_line].current_state[0] = true;
-        } else {
-            player->current_position = line_size - 1; // Right
-            map->lines[player->current_line].current_state[line_size - 1] =
-                true;
-        }
+        map->lines[player->current_line].direction        = CROSSY_MOVE_LEFT;
+        player->current_position                          = 0;
+        map->lines[player->current_line].current_state[0] = true;
 
-        // Reset tick to ensure movement happens
-        map->tick = 0;
+        // Ensure movement happens
+        map->tick = map->max_tick;
 
         // Move obstacles - this should push player out of bounds
         bool result = crossy_move_obstacles(map, player);

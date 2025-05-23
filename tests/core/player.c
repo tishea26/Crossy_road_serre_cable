@@ -41,9 +41,16 @@ describe(player) {
         CrossyMap    *map       = crossy_create_map(window, line_size);
         CrossyPlayer *player    = crossy_create_player(map);
 
+        // Empty the map
+        for (size_t i = 0; i < map->window_size; i++) {
+            for (size_t j = 0; j < map->line_size; j++) {
+                map->lines[i].current_state[j] = false;
+            }
+        }
+
         // Store initial position
-        unsigned int init_line = player->current_line;
-        unsigned int init_pos  = player->current_position;
+        size_t init_line = player->current_line;
+        size_t init_pos  = player->current_position;
 
         // Test moving up
         crossy_move_player(map, player, CROSSY_PLAYER_UP);
@@ -52,14 +59,14 @@ describe(player) {
         asserteq(player->score, 1); // Score increases when moving up
 
         // Test moving down
-        unsigned int current_line = player->current_line;
+        size_t current_line = player->current_line;
         crossy_move_player(map, player, CROSSY_PLAYER_DOWN);
         asserteq(player->current_line, current_line - 1);
         asserteq(player->current_position, init_pos);
         asserteq(player->score, 1); // Score doesn't change when moving down
 
         // Test moving left
-        unsigned int current_pos = player->current_position;
+        size_t current_pos = player->current_position;
         crossy_move_player(map, player, CROSSY_PLAYER_LEFT);
         asserteq(player->current_line, init_line);
         asserteq(player->current_position, current_pos - 1);

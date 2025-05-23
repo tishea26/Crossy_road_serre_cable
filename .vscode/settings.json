@@ -86,10 +86,25 @@
         "cstdbool": "c",
         "variant": "c",
         "version": "c",
-        "*.rh": "c"
+        "*.rh": "c",
+<<<<<<< HEAD
+        "titlescreen.h": "c"
+=======
+        "__config": "c",
+        "__bit_reference": "c",
+        "__hash_table": "c",
+        "__locale": "c",
+        "__split_buffer": "c"
+>>>>>>> anise/dev
     },
     "conventionalCommits.scopes": [
         "repo",
         "core"
-    ]
+    ],
+    "github.copilot.enable": {
+        "*": true,
+        "plaintext": false,
+        "markdown": true,
+        "scminput": false
+    }
 }

@@ -1,7 +1,7 @@
 #ifndef CROSSY_AI_H
 #define CROSSY_AI_H
 
-#include "core.h"
+#include "../core/core.h"
 
 /**
  * @brief The main loop of the AI — creates map/player and plays until collision.
