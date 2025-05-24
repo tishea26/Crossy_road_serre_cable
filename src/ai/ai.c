@@ -204,7 +204,7 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
     if (copiedplayer->current_line == player->current_line &&
     copiedplayer->current_position == player->current_position &&
     dir != CROSSY_PLAYER_NO_MOVE) { //if the player is blocked (by a tree for example)
-        cost += 41;
+        cost += 60;
     }
     bool out_of_map = false;
     if (copiedplayer->current_line == HEIGHT / TILE_SIZE) {
@@ -242,7 +242,7 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
         }
     }
     bool out_of_map_i = false;
-    for (int i = 0; i < 4; i++) { // Simulate next 4 moves of obstacles to anticipate delayed death
+    for (int i = 0; i < 50; i++) { // Simulate next 50 moves of obstacles to anticipate delayed death
         if (copiedplayer->current_line == HEIGHT / TILE_SIZE) {
                 out_of_map_i = Crossy.slide_window(copiedmap, copiedplayer);
                 out_of_map_i = (out_of_map_i || Crossy.slide_window(copiedmap, copiedplayer));
@@ -318,7 +318,8 @@ Path_List *make_path_list(CrossyMap *map, CrossyPlayer *player, Path_List *pl, i
     return new_pl;
 }
 
-CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player, int depth) {
+CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) {
+    int depth = 3; //can be modified, the depth of the lookahead algorithm
     Path_List *pl = create_path_list();
     CrossyPlayerDirection Possible_Moves[] = {CROSSY_PLAYER_LEFT, CROSSY_PLAYER_RIGHT, CROSSY_PLAYER_UP, 
                                         CROSSY_PLAYER_DOWN, CROSSY_PLAYER_NO_MOVE};
@@ -356,9 +357,8 @@ void ai_plays_la(void) {
     CrossyPlayer *ai = Crossy.create_player(map);
     CrossyPlayerDirection dir;
     bool out_of_map = false;
-    int depth = 3; //can be modified, the depth of the lookahead algorithm
     while (!Crossy.colliding(map,ai) && !out_of_map) { //while not dead
-        dir = choose_direction_la(map,ai,depth);
+        dir = choose_direction_la(map,ai);
         Crossy.move_player(map,ai,dir);
         if (ai->current_line == HEIGHT / TILE_SIZE) {
                 out_of_map = Crossy.slide_window(map, ai);
@@ -372,6 +372,22 @@ void ai_plays_la(void) {
 
 
 ///////////////////////////////////////GREEDY IA///////////////////////////////////////////////////////////
+
+bool safe(CrossyMap *map, CrossyPlayer *player) {
+    CrossyMap *copiedmap = crossy_copy_map(map); //simulation
+    CrossyPlayer *copiedplayer = crossy_copy_player_ai(player); //simulation
+    bool res = true;
+    bool out_of_map;
+    for (int i=0; i<50; i++) {
+        out_of_map = (Crossy.move_obstacles(copiedmap,copiedplayer)); //verify the position
+        if (Crossy.colliding(copiedmap,copiedplayer) || out_of_map) { //if dead
+            res = false;
+        }
+    }
+    Crossy.destroy_map(copiedmap); //cleaning
+    Crossy.destroy_player(copiedplayer); //cleaning
+    return res;
+}
 
 bool can_go_direction(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection dir) {
     CrossyMap *copiedmap = crossy_copy_map(map); //simulation of the map
@@ -390,22 +406,7 @@ bool can_go_direction(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirectio
     if (Crossy.colliding(copiedmap,copiedplayer) || out_of_map) { //if dead
         res = false;
     }
-    Crossy.destroy_map(copiedmap); //cleaning
-    Crossy.destroy_player(copiedplayer); //cleaning
-    return res;
-}
-
-bool safe(CrossyMap *map, CrossyPlayer *player) {
-    CrossyMap *copiedmap = crossy_copy_map(map); //simulation
-    CrossyPlayer *copiedplayer = crossy_copy_player_ai(player); //simulation
-    bool res = true;
-    bool out_of_map;
-    for (int i=0; i<10; i++) {
-        out_of_map = (Crossy.move_obstacles(copiedmap,copiedplayer)); //verify the position
-        if (Crossy.colliding(copiedmap,copiedplayer) || out_of_map) { //if dead
-            res = false;
-        }
-    }
+    res = safe(copiedmap,copiedplayer);
     Crossy.destroy_map(copiedmap); //cleaning
     Crossy.destroy_player(copiedplayer); //cleaning
     return res;
