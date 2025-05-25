@@ -154,14 +154,27 @@ int playGame(SDL_Renderer *renderer, int mode) {
     int       player_current_tick   = 0;
     int       collideColorFactor    = 0;
 
-    int sizeTab = 5;
-    int playerPositionArray[sizeTab][2];
+    int playerPositionArray[FRAME_BUFFER][2];
     int playerCursor = 0;
-    for(int i = 0; i < sizeTab; i++){
+    for (int i = 0; i < FRAME_BUFFER; i++) {
         playerPositionArray[i][0] = 0;
         playerPositionArray[i][1] = 0;
-    } 
+    }
     while (running) {
+
+        // Move the obstacles first
+        if (collision <= 0) {
+            obstacle_current_tick++;
+            if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
+                Crossy.move_obstacles(map, player);
+                obstacle_current_tick = 0;
+            }
+            player_current_tick++;
+            if (player_current_tick % PLAYER_TICK_RATE == 0) {
+                player_current_tick = 0;
+            }
+        }
+
         // Handle events
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
@@ -176,10 +189,6 @@ int playGame(SDL_Renderer *renderer, int mode) {
                             currentDirection = playerMoves(&event, map, player,
                                                            currentDirection);
                         }
-                        if (mode == 2) {
-                            CrossyPlayerDirection direction = choose_direction(map, player);
-                            Crossy.move_player(map, player, direction);
-                        }
                     }
                     switch (event.key.keysym.sym) {
                         case SDLK_r:
@@ -193,7 +202,15 @@ int playGame(SDL_Renderer *renderer, int mode) {
                     break;
             }
         }
+        if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
+            if (mode == 2) {
+                CrossyPlayerDirection direction = choose_direction(map, player);
+                Crossy.move_player(map, player, direction);
+            }
+        }
+        // Check slide window first for animation and collision
         if (player->current_line == HEIGHT / TILE_SIZE) {
+            printf("SLIDE");
             Crossy.slide_window(map, player);
             Crossy.slide_window(map, player);
         }
@@ -229,8 +246,8 @@ int playGame(SDL_Renderer *renderer, int mode) {
             for (int x = 0; x < WIDTH_TILES; x++) {
                 // If the tile is an obstacle
                 if (map->lines[y].current_state[x]) {
-                    CrossyLine currentLine = map->lines[y];
-                    double         offset = 0;
+                    CrossyLine     currentLine = map->lines[y];
+                    double         offset      = 0;
                     CrossyObstacle currObstacle =
                         Crossy.type_to_obstacle(map->lines[y].type);
                     if (currObstacle.tick_interval != 0) {
@@ -257,7 +274,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
                 if (player->current_position == x &&
                     player->current_line == y) {
 
-                        CrossyLine currentLine = map->lines[y];
+                    CrossyLine         currentLine          = map->lines[y];
                     int                playerObstacleOffset = 0;
                     int                playerElevation      = 0;
                     CrossyObstacleType playerObstacleType =
@@ -275,37 +292,36 @@ int playGame(SDL_Renderer *renderer, int mode) {
                             OBSTACLES_TICK_RATE * obstacle_current_tick;
                         playerObstacleOffset *=
                             (currentLine.direction == CROSSY_MOVE_LEFT) ? -1
-                                                                         : 1;
+                                                                        : 1;
                         playerElevation = TILE_OFFSET_Y;
                     }
 
                     int posX = player->current_position * TILE_OFFSET_X +
-                            (TILE_OFFSET_X * player->current_line) +
-                            playerObstacleOffset;
-                    int posY = HEIGHT / 2 - player->current_line * TILE_OFFSET_Y +
-                            (TILE_OFFSET_Y * player->current_position) -
-                            TILE_OFFSET_X + playerObstacleOffset / 2 -
-                            playerElevation;
+                               (TILE_OFFSET_X * player->current_line) +
+                               playerObstacleOffset;
+                    int posY = HEIGHT / 2 -
+                               player->current_line * TILE_OFFSET_Y +
+                               (TILE_OFFSET_Y * player->current_position) -
+                               TILE_OFFSET_X + playerObstacleOffset / 2 -
+                               playerElevation;
                     // We add the new position
                     playerPositionArray[playerCursor][0] = posX;
                     playerPositionArray[playerCursor][1] = posY;
                     playerCursor++;
-                    if (playerCursor >= sizeTab){
+                    if (playerCursor >= FRAME_BUFFER) {
                         playerCursor = 0;
                     }
                     int posMeanX = 0;
                     int posMeanY = 0;
-                    for(int i = 0; i < sizeTab; i++){
+                    for (int i = 0; i < FRAME_BUFFER; i++) {
                         posMeanX += playerPositionArray[i][0];
                         posMeanY += playerPositionArray[i][1];
                     }
-                    posMeanX /= sizeTab;
-                    posMeanY /= sizeTab;
+                    posMeanX /= FRAME_BUFFER;
+                    posMeanY /= FRAME_BUFFER;
                     // Render player
-                    SDL_Rect playerRect = {
-                        posMeanX,
-                        posMeanY,
-                        PLAYER_SIZE_X, PLAYER_SIZE_Y};
+                    SDL_Rect playerRect = {posMeanX, posMeanY, PLAYER_SIZE_X,
+                                           PLAYER_SIZE_Y};
                     SDL_RenderCopy(renderer, playerTextures[currentDirection],
                                    NULL, &playerRect);
                 }
@@ -313,18 +329,8 @@ int playGame(SDL_Renderer *renderer, int mode) {
         }
 
         SDL_Delay(DELAY); // Delay to control frame rate
-        // If the player didn't die, move the obstacles
-        if (collision <= 0) {
-            obstacle_current_tick++;
-            if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
-                Crossy.move_obstacles(map, player);
-                obstacle_current_tick = 0;
-            }
-            player_current_tick++;
-            if (player_current_tick % PLAYER_TICK_RATE == 0) {
-                player_current_tick = 0;
-            }
-        } else {
+                          // If the player didn't die, move the obstacles
+        if (collision > 0) {
             // There is a collision, so let's add a death screen hehe
             create_text(renderer, "Game Over", 10, HEIGHT - TILE_SIZE - 10,
                         TILE_SIZE / 2);
