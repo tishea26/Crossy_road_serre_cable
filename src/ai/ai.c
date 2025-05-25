@@ -204,7 +204,7 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
     if (copiedplayer->current_line == player->current_line &&
     copiedplayer->current_position == player->current_position &&
     dir != CROSSY_PLAYER_NO_MOVE) { //if the player is blocked (by a tree for example)
-        cost += 60;
+        cost += 30;
     }
     bool out_of_map = false;
     if (copiedplayer->current_line == HEIGHT / TILE_SIZE) {
@@ -220,26 +220,14 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
         cost = 1000000;
         return cost;} 
 
-    if (copiedplayer -> current_line >= 0 && copiedplayer -> current_line < copiedmap -> window_size) { //to avoid bugs
-        CrossyObstacleType type = copiedmap -> lines[copiedplayer -> current_line].type;
-        if (type == CROSSY_CAR || type == CROSSY_TRUCK) {
-            cost += 40;
-        } //depending on the type of line, different danger level
-        else if (type == CROSSY_LOG || type == CROSSY_TURTLE) {
-            cost += 25;
-        }
-    }
-
     if (dir == CROSSY_PLAYER_DOWN) { //Direction-based movement cost
         cost += 100;}
     else if (dir == CROSSY_PLAYER_NO_MOVE) {
-        cost += 60;}
+        cost += 30;}
     else if (dir == CROSSY_PLAYER_LEFT || dir == CROSSY_PLAYER_RIGHT) {
-        cost += 41;}
+        cost += 30;}
     else if (dir == CROSSY_PLAYER_UP) {
-        if (cost > 0) {
-            cost -= 1;
-        }
+        cost +=0; //useless for the code, useful for the comprehension
     }
     bool out_of_map_i = false;
     for (int i = 0; i < 50; i++) { // Simulate next 50 moves of obstacles to anticipate delayed death
@@ -253,7 +241,7 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
             break;
         }
     }
-    cost += abs_size_t(copiedplayer -> current_position,copiedmap -> line_size/2); // Move away from the center is penalized
+    cost += 10*abs_size_t(copiedplayer -> current_position,copiedmap -> line_size/2); // Move away from the center is penalized
     Crossy.destroy_map(copiedmap); //cleaning
     Crossy.destroy_player(copiedplayer); //cleaning
     return cost;
