@@ -210,7 +210,6 @@ int playGame(SDL_Renderer *renderer, int mode) {
         }
         // Check slide window first for animation and collision
         if (player->current_line == HEIGHT / TILE_SIZE) {
-            printf("SLIDE");
             Crossy.slide_window(map, player);
             Crossy.slide_window(map, player);
         }
