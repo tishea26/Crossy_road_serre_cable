@@ -86,7 +86,10 @@ int main(void) {
     // Cleanup
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
-
+    IMG_Quit();
+    TTF_Quit();
+    SDL_Quit();
+    
     return 0;
 }
 

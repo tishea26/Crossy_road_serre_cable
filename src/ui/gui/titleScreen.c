@@ -14,7 +14,6 @@
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
 #endif
-#include <SDL2/SDL2_gfxPrimitives.h>
 
 int setTitleScreen(SDL_Renderer *renderer, int mode) {
 
@@ -72,9 +71,10 @@ int setTitleScreen(SDL_Renderer *renderer, int mode) {
                               .w = minSize,
                               .h = minSize};
         SDL_RenderCopy(renderer, titleTexture, NULL, &titleRect);
-        sineWaveOffset += 0.001;
+        sineWaveOffset += 0.1;
         // Present the renderer
         SDL_RenderPresent(renderer);
+        SDL_Delay(DELAY); // Delay to control frame rate
     }
 
     // Clean up
