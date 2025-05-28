@@ -30,7 +30,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 2;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
-            obstacle.probability   = 0.20;
+            obstacle.probability   = 0.10;
             obstacle.length        = 2;
             break;
         }
@@ -40,7 +40,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 3;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
-            obstacle.probability   = 0.15;
+            obstacle.probability   = 0.05;
             obstacle.length        = 3;
             break;
         }
@@ -51,7 +51,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.inverted      = true;
             obstacle.blocking      = false;
             obstacle.probability   = 0.30;
-            obstacle.length        = 2;
+            obstacle.length        = 3;
             break;
         }
         case CROSSY_TURTLE: {
@@ -61,7 +61,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.inverted      = true;
             obstacle.blocking      = false;
             obstacle.probability   = 0.40;
-            obstacle.length        = 1;
+            obstacle.length        = 2;
             break;
         }
         default:
