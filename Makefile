@@ -16,7 +16,7 @@
 
 # Compiler and flags
 CC = clang
-CFLAGS = -Wall -Wextra -Wpedantic -lncurses -Isrc/
+CFLAGS = -Wall -Wextra -Wpedantic -lncurses -Isrc/ -lm
 DEBUGFLAGS = -fsanitize=address -g
 
 # Binary name
@@ -62,7 +62,7 @@ SETAF244 := $(shell if [ $$(tput colors 2>/dev/null || echo 0) -ge 256 ] 2>/dev/
 # SDL2
 ifndef SDL2_CFLAGS
 ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
-SDL2_CFLAGS = $(shell sdl2-config --cflags)
+SDL2_CFLAGS = $(shell sdl2-config --cflags) 
 else ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
 SDL2_CFLAGS = $(shell pkg-config --cflags sdl2)
 else
@@ -72,9 +72,9 @@ endif
 
 ifndef SDL2_LDFLAGS
 ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
-SDL2_LDFLAGS = $(shell sdl2-config --libs)
+SDL2_LDFLAGS = $(shell sdl2-config --libs) -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lSDL2_gfx
 else ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
-SDL2_LDFLAGS = $(shell pkg-config --libs sdl2)
+SDL2_LDFLAGS = $(shell pkg-config --libs sdl2) -lSDL2_image -lSDL2_ttf -lSDL2_mixer -llSDL2_gfx
 else
 $(error "SDL2 not found. Please install it or provide the `SDL2_LDFLAGS` manually.")
 endif
@@ -257,7 +257,7 @@ clean:
 clean/all: clean
 	@echo "$(BOLD)🧹 Performing deep clean...$(SGR0)"
 	$(SILENT)rm -rf $(BIN_DIR)
-	$(SILENT)rm -rf $(DOC_DIR)
+	$(SILENT)rm -rf $(DOC_DIR)/out
 
 # Linting commands
 .PHONY: lint lint/tests
@@ -409,4 +409,4 @@ $(TEST_CLI_TARGET): $(TEST_CLI_OBJ) $(TEST_CLI_SRC_OBJ) $(TEST_AI_SRC_OBJ)  $(TE
 
 $(TEST_GUI_TARGET): $(TEST_GUI_OBJ) $(TEST_GUI_SRC_OBJ) $(TEST_AI_SRC_OBJ) $(TEST_CORE_SRC_OBJ)
 	@echo "$(BOLD)🔗 Linking GUI tests...$(SGR0)"
-	$(SILENT)$(CC) $(TEST_CFLAGS) -o $@ $^
+	$(SILENT)$(CC) $(TEST_CFLAGS) $(SDL2_LDFLAGS) -o $@ $^
