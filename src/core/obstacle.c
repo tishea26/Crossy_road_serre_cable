@@ -4,7 +4,8 @@
 #include "utils/random.h"
 
 const CrossyObstacleType CROSSY_OBSTACLE_TYPES[CROSSY_NUMBER_OF_OBSTACLES] = {
-    CROSSY_STONE, CROSSY_CAR, CROSSY_TRUCK, CROSSY_LOG, CROSSY_TURTLE};
+    CROSSY_STONE, CROSSY_CAR,    CROSSY_TRUCK,
+    CROSSY_LOG,   CROSSY_TURTLE, CROSSY_LILYPOND};
 
 CrossyObstacleType crossy_random_obstacle_type(void) {
     return CROSSY_OBSTACLE_TYPES[crossy_randint(0, CROSSY_NUMBER_OF_OBSTACLES -
@@ -62,6 +63,16 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.blocking      = false;
             obstacle.probability   = 0.40;
             obstacle.length        = 2;
+            break;
+        }
+        case CROSSY_LILYPOND: {
+            obstacle.type          = CROSSY_LILYPOND;
+            obstacle.fixed         = true;
+            obstacle.tick_interval = 0;
+            obstacle.inverted      = true;
+            obstacle.blocking      = false;
+            obstacle.probability   = 0.20;
+            obstacle.length        = 1;
             break;
         }
         default:

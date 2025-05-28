@@ -14,14 +14,15 @@
 #include <stddef.h>
 
 /* Number of obstacles in the game */
-#define CROSSY_NUMBER_OF_OBSTACLES 5
+#define CROSSY_NUMBER_OF_OBSTACLES 6
 
 typedef enum CrossyObstacleType {
     CROSSY_STONE,
     CROSSY_CAR,
     CROSSY_TRUCK,
     CROSSY_LOG,
-    CROSSY_TURTLE
+    CROSSY_TURTLE,
+    CROSSY_LILYPOND
 } CrossyObstacleType;
 
 /**
