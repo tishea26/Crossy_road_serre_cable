@@ -11,6 +11,7 @@ CrossyPlayer *crossy_create_player(CrossyMap *map) {
     player->current_line     = 0;
     player->current_position = map->line_size / 2;
     player->score            = 0;
+    player->max_line         = 0;
     return player;
 }
 
@@ -82,8 +83,13 @@ void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
         return;
     }
 
-    if (direction == CROSSY_PLAYER_UP) {
-        player->score++; // Increase score when moving forward
+    if (new_line > player->max_line) {
+        if (direction == CROSSY_PLAYER_UP) {
+            player->score++; // Increase score when moving forward for the first
+                             // time
+        }
+
+        player->max_line = new_line;
     }
 
     // Update player position

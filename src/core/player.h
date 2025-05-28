@@ -38,6 +38,8 @@ typedef struct CrossyPlayer {
     size_t current_position;
     /* Total number of lines the player crossed */
     size_t score;
+    /* The maximum line the player has reached in the current window */
+    size_t max_line;
 } CrossyPlayer;
 
 /**

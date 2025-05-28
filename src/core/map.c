@@ -398,6 +398,9 @@ bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
             return false; // The player is out of the map
         }
         player->current_line--;
+        if (player->max_line > 0) {
+            player->max_line--;
+        }
     }
 
     // If the current batch is not empty, we just move down the lines
