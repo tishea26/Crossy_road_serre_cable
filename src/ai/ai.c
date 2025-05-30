@@ -77,8 +77,8 @@ CrossyPlayerDirection ieme_direction(Path *p, int i){
 
 Path *copy_path(Path *p) {
     if (p == NULL) return NULL;
-    Path *new_path = create_path(p->cost, p->dir);
-    new_path->next = copy_path(p->next);
+    Path *new_path = create_path(p -> cost, p -> dir);
+    new_path -> next = copy_path(p -> next);
     return new_path;
 }
 
@@ -201,13 +201,13 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
     Crossy.move_player(copiedmap,copiedplayer,dir); 
     int cost = 0;
 
-    if (copiedplayer->current_line == player->current_line &&
-    copiedplayer->current_position == player->current_position &&
+    if (copiedplayer -> current_line == player -> current_line &&
+    copiedplayer -> current_position == player -> current_position &&
     dir != CROSSY_PLAYER_NO_MOVE) { //if the player is blocked (by a tree for example)
         cost += 40;
     }
     bool out_of_map = false;
-    if (copiedplayer->current_line == HEIGHT / TILE_SIZE) {
+    if (copiedplayer->current_line == 18) {
             out_of_map = Crossy.slide_window(copiedmap, copiedplayer);
             out_of_map = (out_of_map || Crossy.slide_window(copiedmap, copiedplayer));
         }
@@ -227,11 +227,16 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
     else if (dir == CROSSY_PLAYER_LEFT || dir == CROSSY_PLAYER_RIGHT) {
         cost += 30;}
     else if (dir == CROSSY_PLAYER_UP) {
-        cost +=0; //useless for the code, only for comprehension
+        if (cost < 10) {
+            cost = 0;
+        }
+        else {
+            cost = cost - 10;
+        }
     }
     bool out_of_map_i = false;
     for (int i = 0; i < 50; i++) { // Simulate next 50 moves of obstacles to anticipate delayed death
-        if (copiedplayer->current_line == HEIGHT / TILE_SIZE) {
+        if (copiedplayer->current_line == 18) {
                 out_of_map_i = Crossy.slide_window(copiedmap, copiedplayer);
                 out_of_map_i = (out_of_map_i || Crossy.slide_window(copiedmap, copiedplayer));
             }
@@ -247,13 +252,26 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
     return cost;
 }
 
-//transform the map and the player following the given path, and return false if the player is dead
-bool play_simulation(CrossyMap *map, CrossyPlayer *player, Path *p) {
+//transform the map, the player and the current position following the given path, and return false if the player is dead
+bool play_simulation(CrossyMap *map, CrossyPlayer *player, Path *p, int *current_place) {
+    int Direction[5][2] = {
+    {0, -1}, {0, 1}, {1, 0}, {-1, 0}, {0, 0}
+    };
+    CrossyPlayerDirection Possible_Moves[] = {
+        CROSSY_PLAYER_LEFT, CROSSY_PLAYER_RIGHT,
+        CROSSY_PLAYER_UP, CROSSY_PLAYER_DOWN, CROSSY_PLAYER_NO_MOVE};
     int n = path_length(p);
     bool out_of_map = false;
     for (int i = 0; i<n; i++){
-        Crossy.move_player(map,player,ieme_direction(p,i));
-        if (player->current_line == HEIGHT / TILE_SIZE) {
+        CrossyPlayerDirection current_dir = ieme_direction(p,i);
+        Crossy.move_player(map,player,current_dir);
+        for (int j = 0; j<5; j ++) {
+            if (current_dir == Possible_Moves[j]) {
+                current_place[0] += Direction[j][0];
+                current_place[1] += Direction[j][1];
+            }
+        }
+        if (player -> current_line == 18) {
                 out_of_map = Crossy.slide_window(map, player);
                 out_of_map = (out_of_map || Crossy.slide_window(map, player));
             }
@@ -267,7 +285,7 @@ bool play_simulation(CrossyMap *map, CrossyPlayer *player, Path *p) {
 
 //transform the Path_List pl (previously filled with up to the 5 possibles moves, depending on the dangerosity of the move)
 //in a Path_List with the sequence of the following moves possible, every path having a depth of the given depth
-Path_List *make_path_list(CrossyMap *map, CrossyPlayer *player, Path_List *pl, int depth) {
+Path_List *make_path_list(CrossyMap *map, CrossyPlayer *player, Path_List *pl, int depth, bool **visited, int *current_place) {
     if (depth == 0) {
         return pl;
     }
@@ -282,27 +300,36 @@ Path_List *make_path_list(CrossyMap *map, CrossyPlayer *player, Path_List *pl, i
             CrossyMap *copiedmap = crossy_copy_map(map);
             CrossyPlayer *copiedplayer = crossy_copy_player_ai(player);
             Path *copiedpath = copy_path(base_path);
-            bool alive = play_simulation(copiedmap, copiedplayer, copiedpath); //simulation of the current path
+            bool alive = play_simulation(copiedmap, copiedplayer, copiedpath, current_place); //simulation of the current path
             int cost = alive ? cost_of_a_move(copiedmap, copiedplayer, Possible_Moves[j]) : 1000000;
-            if (cost < 100000) { //if ia is still alive after the simulation and the next move is safe
-                copiedpath = add_path(create_path(cost, Possible_Moves[j]), copiedpath);
-                new_pl = add_path_list(copiedpath, new_pl); //we can add it to the new pl
-            } else {
+            int x = copiedplayer -> current_line;
+            int y = copiedplayer -> current_position;
+            int new_x = x + current_place[0];
+            int new_y = y + current_place[1];
+            if (new_x < map -> window_size && new_y < map -> line_size && new_x >= 0 && new_y >= 0) {
+                if (cost < 100000 && !visited[x + current_place[0]][y + current_place[1]]) { //if ia is still alive after the simulation and the next move is safe
+                    copiedpath = add_path(create_path(cost, Possible_Moves[j]), copiedpath);
+                    new_pl = add_path_list(copiedpath, new_pl); //we can add it to the new pl
+                    visited[x + current_place[0]][y + current_place[1]] = true;
+                }
+                } 
+                else {
                 destroy_path(copiedpath); //if not, it is not useful, it is destroyed
             }
+            current_place[0] = 0;
+            current_place[1] = 0;
             Crossy.destroy_map(copiedmap); //cleaning
             Crossy.destroy_player(copiedplayer); //cleaning
         }
     }
     destroy_path_list(pl); //cleaning the old pl : only new_pl is now useful : avoid duplicated moves and empty moves
-    new_pl = make_path_list(map, player, new_pl, depth - 1); //filling the new path list
+    new_pl = make_path_list(map, player, new_pl, depth - 1, visited, current_place); //filling the new path list
     int m = path_list_length(new_pl);
     for (int i = m - 1; i >= 0; i--) {//verification that every path has the right length
         if (path_length(ieme_path_list(new_pl, i)) < depth) {
             new_pl = destroy_ieme_path(new_pl, i);
         }
     }
-
     return new_pl;
 }
 
@@ -311,17 +338,14 @@ CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) 
     Path_List *pl = create_path_list();
     CrossyPlayerDirection Possible_Moves[] = {CROSSY_PLAYER_LEFT, CROSSY_PLAYER_RIGHT, CROSSY_PLAYER_UP, 
                                         CROSSY_PLAYER_DOWN, CROSSY_PLAYER_NO_MOVE};
-    int Direction[5][2] = {
-        {0, -1},  // left
-        {0, 1},   // right
-        {1, 0},   // up
-        {-1, 0},  // down
-        {0, 0}    // no move
-    };
+    int Direction[5][2] = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}, {0, 0}};
     bool **visited = malloc(map -> window_size * sizeof(bool*)); //array of the visited squares
     for (int i = 0; i < map -> window_size; i++) {
         visited[i] = calloc(map -> line_size, sizeof(bool)); 
     }
+    int *current_place = malloc(2 * sizeof(int)); //place of the player
+    current_place[0]=0;
+    current_place[1]=0;
     int x = player -> current_line;
     int y = player -> current_position;
     visited[x][y] = true;
@@ -337,9 +361,14 @@ CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) 
             visited[visited_x][visited_y] = true;
         }
     }
-    pl = make_path_list(map, player, pl, depth); //pl is initiated, it transforms in a list with the possible paths
+    pl = make_path_list(map, player, pl, depth, visited, current_place); //pl is initiated, it transforms in a list with the possible paths
     if (pl == NULL || pl -> p == NULL) {
+        if (pl == NULL) {
+            free(current_place);
+            return CROSSY_PLAYER_UP;
+        }
         destroy_path_list(pl); 
+        free(current_place);
         return CROSSY_PLAYER_UP; 
     }
     int mincost = total_cost(pl -> p);
@@ -358,7 +387,10 @@ CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) 
         free(visited[i]);
     }
     free(visited);
-    return bestpath -> dir; 
+    free(current_place);
+    CrossyPlayerDirection bestdir = bestpath -> dir;
+    destroy_path_list(pl);
+    return bestdir; 
 }
 
 void ai_plays_la(void) {
@@ -371,7 +403,7 @@ void ai_plays_la(void) {
     while (!Crossy.colliding(map,ai) && !out_of_map) { //while not dead
         dir = choose_direction_la(map,ai);
         Crossy.move_player(map,ai,dir);
-        if (ai->current_line == HEIGHT / TILE_SIZE) {
+        if (ai->current_line == 18) {
                 out_of_map = Crossy.slide_window(map, ai);
                 out_of_map = (out_of_map || Crossy.slide_window(map, ai));
             }
@@ -409,7 +441,7 @@ bool can_go_direction(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirectio
         res = false;
     }
     bool out_of_map = false;
-    if (copiedplayer->current_line == HEIGHT / TILE_SIZE) {
+    if (copiedplayer->current_line == 18) {
             out_of_map = Crossy.slide_window(copiedmap, copiedplayer);
             out_of_map = (out_of_map || Crossy.slide_window(copiedmap, copiedplayer));
         }
@@ -460,7 +492,7 @@ void ai_plays_g(void) {
     while (!Crossy.colliding(map,ai) && !out_of_map) { //while not dead
         dir = choose_direction_g(map,ai);
         Crossy.move_player(map,ai,dir);
-        if (ai->current_line == HEIGHT / TILE_SIZE) {
+        if (ai->current_line == 18) {
                 out_of_map = Crossy.slide_window(map, ai);
                 out_of_map = (out_of_map || Crossy.slide_window(map, ai));
             }
