@@ -204,7 +204,7 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
     if (copiedplayer->current_line == player->current_line &&
     copiedplayer->current_position == player->current_position &&
     dir != CROSSY_PLAYER_NO_MOVE) { //if the player is blocked (by a tree for example)
-        cost += 30;
+        cost += 40;
     }
     bool out_of_map = false;
     if (copiedplayer->current_line == HEIGHT / TILE_SIZE) {
@@ -223,11 +223,11 @@ int cost_of_a_move(CrossyMap *map, CrossyPlayer *player, CrossyPlayerDirection d
     if (dir == CROSSY_PLAYER_DOWN) { //Direction-based movement cost
         cost += 100;}
     else if (dir == CROSSY_PLAYER_NO_MOVE) {
-        cost += 30;}
+        cost += 40;}
     else if (dir == CROSSY_PLAYER_LEFT || dir == CROSSY_PLAYER_RIGHT) {
         cost += 30;}
     else if (dir == CROSSY_PLAYER_UP) {
-        cost +=0; //useless for the code, useful for the comprehension
+        cost +=0; //useless for the code, only for comprehension
     }
     bool out_of_map_i = false;
     for (int i = 0; i < 50; i++) { // Simulate next 50 moves of obstacles to anticipate delayed death
@@ -311,11 +311,30 @@ CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) 
     Path_List *pl = create_path_list();
     CrossyPlayerDirection Possible_Moves[] = {CROSSY_PLAYER_LEFT, CROSSY_PLAYER_RIGHT, CROSSY_PLAYER_UP, 
                                         CROSSY_PLAYER_DOWN, CROSSY_PLAYER_NO_MOVE};
+    int Direction[5][2] = {
+        {0, -1},  // left
+        {0, 1},   // right
+        {1, 0},   // up
+        {-1, 0},  // down
+        {0, 0}    // no move
+    };
+    bool **visited = malloc(map -> window_size * sizeof(bool*)); //array of the visited squares
+    for (int i = 0; i < map -> window_size; i++) {
+        visited[i] = calloc(map -> line_size, sizeof(bool)); 
+    }
+    int x = player -> current_line;
+    int y = player -> current_position;
+    visited[x][y] = true;
     int cost;
     for (int j = 0; j<5; j++){ //for each possible move
         cost = cost_of_a_move(map,player,Possible_Moves[j]); 
-        if (cost < 10000) { //if the player didn't die because of the move
+        int visited_x = x + Direction[j][0];
+        int visited_y = y + Direction[j][1];
+        if (visited_x >= 0 && visited_x < map -> window_size &&
+            visited_y >= 0 && visited_y < map -> line_size &&
+            cost < 10000) { //if the player didn't die because of the move and the move is valid
             pl = add_path_list(create_path(cost,Possible_Moves[j]),pl); //we can add the given move to the path
+            visited[visited_x][visited_y] = true;
         }
     }
     pl = make_path_list(map, player, pl, depth); //pl is initiated, it transforms in a list with the possible paths
@@ -335,6 +354,10 @@ CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) 
             mincost = currentcost;
         }
     }
+    for (int i = 0; i < map -> line_size; i++) {
+        free(visited[i]);
+    }
+    free(visited);
     return bestpath -> dir; 
 }
 
