@@ -191,12 +191,6 @@ int playGame(SDL_Renderer *renderer, int mode) {
                             printf("Player position: %d\n",
                                    player->current_position);
                         }
-                        if (mode == 2) {
-                            CrossyPlayerDirection direction = choose_direction(map, player);
-                            Crossy.move_player(map, player, direction);
-                            printf("AI Player position: %d\n",
-                                   player->current_position);
-                        }
                     }
                     switch (event.key.keysym.sym) {
                         case SDLK_r:
@@ -212,7 +206,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
         }
         if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
             if (mode == 2) {
-                CrossyPlayerDirection direction = choose_direction(map, player);
+                CrossyPlayerDirection direction = choose_direction_la(map, player);
                 Crossy.move_player(map, player, direction);
             }
         }
