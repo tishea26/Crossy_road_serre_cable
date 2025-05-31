@@ -1,6 +1,8 @@
 # Crossy
 
-<img src="./assets/core/BlockyRoadTitle.png" height="300px" align="center" />
+<p align="center">
+  <img src="./assets/core/BlockyRoadTitle.png" height="300px" />
+</p>
 
 [![pipeline status](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/badges/main/pipeline.svg)](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/-/commits/main)
 
