@@ -105,8 +105,10 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
     // The direction changes the way we scan the obstacles
     // to avoid overwriting them
     switch (line.direction) {
-        case CROSSY_MOVE_LEFT:
+        case CROSSY_MOVE_LEFT: {
+            size_t last_obstacle_length = 0;
             if (line.current_state[0]) {
+                last_obstacle_length++;
                 // Remove the obstacle from the previous position
                 line.current_state[0] = false;
                 // If the player is on the line, we need to move it
@@ -115,6 +117,7 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
             }
             for (size_t i = 1; i < size; i++) {
                 if (line.current_state[i]) {
+                    last_obstacle_length++;
                     const size_t new_position = (size_t)(i - 1);
                     const bool   player_on_obstacle =
                         (player != NULL &&
@@ -127,15 +130,22 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
                         // If the player is on the obstacle, we need to move it
                         player->current_position = new_position;
                     }
+                } else {
+                    last_obstacle_length = 0;
                 }
             }
-            // Add a new obstacle from the right
-            if (crossy_randint(0, 100) < threshold) {
+            // Add a new obstacle from the right if not finished generating or
+            // randomly
+            if ((0 < last_obstacle_length &&
+                 last_obstacle_length < obstacle.length) ||
+                crossy_randint(0, 100) < threshold) {
                 line.current_state[size - 1] = true;
             }
-            break;
-        case CROSSY_MOVE_RIGHT:
+        } break;
+        case CROSSY_MOVE_RIGHT: {
+            size_t last_obstacle_length = 0;
             if (line.current_state[size - 1]) {
+                last_obstacle_length++;
                 // Remove the obstacle from the previous position
                 line.current_state[size - 1] = false;
                 // The player is out of the map if it was on the obstacle
@@ -149,6 +159,7 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
             // resulting in an infinite loop
             for (int i = size - 2; i >= 0; i--) {
                 if (line.current_state[i]) {
+                    last_obstacle_length++;
                     const size_t new_position = (size_t)(i + 1);
                     const bool   player_on_obstacle =
                         (player != NULL &&
@@ -161,13 +172,17 @@ static bool crossy_move_obstacles_in_line(CrossyPlayer *player, CrossyLine line,
                         // If the player is on the obstacle, we need to move it
                         player->current_position = new_position;
                     }
+                } else {
+                    last_obstacle_length = 0;
                 }
             }
             // Add a new obstacle from the left
-            if (crossy_randint(0, 100) < threshold) {
+            if (0 < last_obstacle_length &&
+                    last_obstacle_length < obstacle.length ||
+                crossy_randint(0, 100) < threshold) {
                 line.current_state[0] = true;
             }
-            break;
+        } break;
         default:
             break;
     }

@@ -46,6 +46,12 @@ void create_text(SDL_Renderer *renderer, char *text, int x, int y, int size) {
     SDL_Surface *surfaceScore = TTF_RenderText_Solid(crossyFont, text, color);
 
     SDL_Texture *score = SDL_CreateTextureFromSurface(renderer, surfaceScore);
+    if (surfaceScore == NULL || score == NULL) {
+        fprintf(stderr, "Error creating texture from surface: %s\n",
+                SDL_GetError());
+        TTF_CloseFont(crossyFont);
+        return;
+    }
     SDL_Rect     textRect = {x, y, surfaceScore->w, surfaceScore->h};
     SDL_RenderCopy(renderer, score, NULL, &textRect);
     SDL_FreeSurface(surfaceScore);

@@ -74,10 +74,11 @@ void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
             return;
     }
 
-    CrossyLine current_line = map->lines[player->current_line];
-    bool on_obstacle = current_line.current_state[player->current_position];
+    CrossyLine next_line = map->lines[new_line];
+    bool on_obstacle = next_line.current_state[new_position];
 
-    if (crossy_type_to_obstacle(current_line.type).blocking && on_obstacle) {
+    CrossyObstacle obstacle = crossy_type_to_obstacle(next_line.type);
+    if (obstacle.blocking && on_obstacle) {
         // If the player is on an obstacle and the obstacle is blocking, don't
         // move
         return;
