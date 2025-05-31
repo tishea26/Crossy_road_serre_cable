@@ -2,6 +2,10 @@
  *
  * The core implementation of the Crossy Road game logic.
  */
+/** core.c
+ *
+ * The core implementation of the Crossy Road game logic.
+ */
 
 #include <stdbool.h>
 #include <stdio.h>

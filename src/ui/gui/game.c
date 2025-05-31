@@ -106,6 +106,25 @@ int playerMoves(SDL_Event *event, CrossyMap *map, CrossyPlayer *player,
     return currentDirection;
 }
 
+int crossyDirectionToInt(CrossyPlayerDirection direction) {
+    int currentDirection = 0;
+    switch (direction) {
+        case CROSSY_PLAYER_UP:
+            currentDirection = 0;
+            break;
+        case CROSSY_PLAYER_DOWN:
+            currentDirection = 1;
+            break;
+        case CROSSY_PLAYER_LEFT:
+            currentDirection = 2;
+            break;
+        case CROSSY_PLAYER_RIGHT:
+            currentDirection = 3;
+            break;
+    }
+    return currentDirection;
+}
+
 int playGame(SDL_Renderer *renderer, int mode) {
 
     SDL_Texture *playerUpTexture =
@@ -210,7 +229,9 @@ int playGame(SDL_Renderer *renderer, int mode) {
         }
         if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
             if (mode == 2) {
-                CrossyPlayerDirection direction = choose_direction(map, player);
+                CrossyPlayerDirection direction = choose_direction_la(map, player);
+                currentDirection =
+                    crossyDirectionToInt(direction); // Convert to int
                 Crossy.move_player(map, player, direction);
             }
         }
@@ -370,3 +391,4 @@ int playGame(SDL_Renderer *renderer, int mode) {
 
     return mode;
 }
+
