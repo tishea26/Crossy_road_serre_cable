@@ -3,7 +3,6 @@
 #include <stdlib.h>
 
 #include "../core/core.h"
-#include "../ui/gui/constants.h"
 
 typedef struct Path_ {
     int cost; //the cost of the move (Idea from A* algorithm)
