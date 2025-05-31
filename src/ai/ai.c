@@ -348,7 +348,9 @@ CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) 
             mincost = currentcost;
         }
     }
-    return bestpath -> dir; 
+    CrossyPlayerDirection bestdir = bestpath -> dir;
+    destroy_path_list(pl);
+    return bestdir; 
 }
 
 ///////////////////////////////////////OPTIMIZED LOOKAHEAD AI///////////////////////////////////////////////////////////
