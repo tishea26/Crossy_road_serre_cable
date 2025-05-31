@@ -1,31 +1,37 @@
 #pragma once
+
 // Window dimension constants
-extern const int WIDTH;
-extern const int HEIGHT;
+#define WIDTH 1280
+#define HEIGHT 900
 
 // Size of the different types of tiles
-extern const int TILE_SIZE;
-extern const int TILE_OFFSET_X;
-extern const int TILE_OFFSET_Y;
+#define TILE_SIZE 64
+#define TILE_OFFSET_X TILE_SIZE / 2
+#define TILE_OFFSET_Y TILE_OFFSET_X / 2
 
 // Size of the map
-extern const int WIDTH_TILES;
-extern const int HEIGTH_TILES;
+#define WIDTH_TILES WIDTH / TILE_SIZE
+#define HEIGTH_TILES HEIGHT / TILE_SIZE * 2
+
+
+// Animation constants
+#define FRAME_BUFFER 3
 
 // Size of the player
-extern const int PLAYER_SIZE_X;
-extern const int PLAYER_SIZE_Y;
+#define PLAYER_SIZE_X TILE_SIZE
+#define PLAYER_SIZE_Y TILE_SIZE
 
-extern const int DELAY;
-extern const int OBSTACLES_TICK_RATE;
-extern const int PLAYER_TICK_RATE;
+#define DELAY 1000 / 40 // Delay in milliseconds
+#define OBSTACLES_TICK_RATE 5
+#define PLAYER_TICK_RATE 3
 
-extern const int GRASS_TEXTURE;
-extern const int ROAD_TEXTURE;
-extern const int WATER_TEXTURE;
-extern const int STONE_TEXTURE;
-extern const int CAR_TEXTURE;
-extern const int TRUCK_TEXTURE;
-extern const int TURTLE_TEXTURE;
-extern const int LOG_TEXTURE;
-extern const int PLAYER_TEXTURE;
+#define GRASS_TEXTURE 0
+#define ROAD_TEXTURE 1
+#define WATER_TEXTURE 2
+#define STONE_TEXTURE 3
+#define CAR_TEXTURE 4
+#define TRUCK_TEXTURE 5
+#define TURTLE_TEXTURE 6
+#define LOG_TEXTURE 7
+#define PLAYER_TEXTURE 8
+
