@@ -46,7 +46,7 @@ typedef struct CrossyObstacle {
     bool fixed;
     /*
     The number of ticks before the obstacle move by one cell.
-    This value is ignored if `CrossyObstacle.direction == CROSSY_NO_MOVE`
+    This value is ignored if `fixed` is true.
     */
     size_t tick_interval;
     /* If inverted, the collision effect of the obstacle is inverted and instead
@@ -61,6 +61,8 @@ typedef struct CrossyObstacle {
     bool blocking;
     /* The probability that the obstacle appears in a line */
     double probability;
+    /* The length of an obstacle */
+    size_t length;
 } CrossyObstacle;
 
 /**

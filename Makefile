@@ -61,10 +61,10 @@ SETAF244 := $(shell if [ $$(tput colors 2>/dev/null || echo 0) -ge 256 ] 2>/dev/
 
 # SDL2
 ifndef SDL2_CFLAGS
-ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
-SDL2_CFLAGS = $(shell sdl2-config --cflags) 
-else ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
+ifeq ($(shell pkg-config --exists sdl2 && echo yes || echo no),yes)
 SDL2_CFLAGS = $(shell pkg-config --cflags sdl2)
+else ifeq ($(shell command -v sdl2-config  2>&1 >/dev/null && echo yes || echo no),yes)
+SDL2_CFLAGS = $(shell sdl2-config --cflags) 
 else
 $(error "SDL2 not found. Please install it or provide the `SDL2_CFLAGS` flag manually.")
 endif
