@@ -1,5 +1,7 @@
 # Crossy
 
+<img src="./assets/core/BlockyRoadTitle.png" height="300px" align="center" />
+
 [![pipeline status](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/badges/main/pipeline.svg)](https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-29/-/commits/main)
 
 > A simple but fun game inspired by Crossy Road. Brought to you by the *Serre-Câble* team.
@@ -41,15 +43,17 @@
 3. Build the project
 
     ```sh
-    make
+    make BUILD_TYPE=release
     ```
+
+The binary will be created in the `bin/` directory.
 
 > [!NOTE]  
 > You can specify the compiler you want to use by setting the `CC` variable : `make CC=gcc`
 
 ## Usage
 
-Once compiled, you can use
+You can also build and run the project using:
 
 ```sh
 make run
@@ -61,6 +65,12 @@ If you just want to run the CLI version of the game, you can use
 
 ```sh
 make run/cli
+```
+
+Use the `help` command to see the available commands:
+
+```sh
+make help
 ```
 
 ## Contributing
