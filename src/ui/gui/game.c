@@ -194,6 +194,13 @@ int playGame(SDL_Renderer *renderer, int mode) {
             }
         }
 
+        bool playerCollision = Crossy.colliding(map, player);
+        if (playerCollision) {
+            // Handle collision
+            collision++;
+            collideColorFactor = 10;
+        }
+
         // Handle events
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
@@ -222,11 +229,13 @@ int playGame(SDL_Renderer *renderer, int mode) {
             }
         }
         if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
-            if (mode == 2) {
-                CrossyPlayerDirection direction = choose_direction_la(map, player);
-                currentDirection =
-                    crossyDirectionToInt(direction); // Convert to int
-                Crossy.move_player(map, player, direction);
+            if (collision <= 0) {
+                if (mode == 2) {
+                    CrossyPlayerDirection direction = choose_direction_la(map, player);
+                    currentDirection =
+                        crossyDirectionToInt(direction); // Convert to int
+                    Crossy.move_player(map, player, direction);
+                }
             }
         }
         // Check slide window first for animation and collision
@@ -234,12 +243,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
             Crossy.slide_window(map, player);
             Crossy.slide_window(map, player);
         }
-        bool playerCollision = Crossy.colliding(map, player);
-        if (playerCollision) {
-            // Handle collision
-            collision++;
-            collideColorFactor = 10;
-        }
+        
 
         // Render background
         SDL_RenderClear(renderer);
