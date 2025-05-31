@@ -460,9 +460,9 @@ bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
 <<<<<<< HEAD
     CrossyObstacleType batch_type = crossy_random_obstacle_type();
 =======
-    CrossyObstacleType     batch_type = crossy_random_obstacle_type();
-    CrossyObstacle         obstacle   = crossy_type_to_obstacle(batch_type);
-    CrossyObstacleMovement direction  = CROSSY_MOVE_LEFT;
+    CrossyObstacleType batch_type = crossy_random_obstacle_type();
+    CrossyObstacle obstacle = crossy_type_to_obstacle(batch_type);
+    CrossyObstacleMovement direction = CROSSY_MOVE_LEFT;
 >>>>>>> main
     for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
         size_t index = map->window_size + batch_line;

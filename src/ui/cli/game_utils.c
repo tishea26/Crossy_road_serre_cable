@@ -56,8 +56,7 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
                     // There's the obstacle
                     if (map->lines[i].type == CROSSY_CAR) {
                         // We want to show the direction of the car
-                        if (crossy_type_to_obstacle(map->lines[i].type)
-                                .direction == CROSSY_MOVE_RIGHT) {
+                        if (map->lines[i].direction == CROSSY_MOVE_RIGHT) {
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('>');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
@@ -69,8 +68,7 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
                     }
 
                     else {
-                        if (crossy_type_to_obstacle(map->lines[i].type)
-                                .direction == CROSSY_MOVE_LEFT) {
+                        if (map->lines[i].direction == CROSSY_MOVE_LEFT) {
                             attron(COLOR_PAIR(COLOR_OBSTACLE));
                             addch('}');
                             attroff(COLOR_PAIR(COLOR_OBSTACLE));
@@ -135,7 +133,7 @@ void game_loop(CrossyMap *map, CrossyPlayer *player) {
         draw_game(map, player);
         if (move_timeout == 0) {
             handle_input(map, player, KEY_UP);
-            crossy_slide_window(map);
+            crossy_slide_window(map, player);
             draw_game(map, player);
             move_timeout = MV_TIMEOUT - 1;
         }
@@ -192,14 +190,14 @@ int handle_input(CrossyMap *map, CrossyPlayer *player, int arg) {
         case 'S':
         case KEY_DOWN:
             if (player->current_line == HEIGHT - 1) {
-                crossy_slide_window(map);
+                crossy_slide_window(map, player);
             }
             if (player->current_line < HEIGHT - 1) {
                 player->current_line++;
                 direction = 2;
                 player->score++;
                 if (player->current_line == HEIGHT - 1) {
-                    crossy_slide_window(map);
+                    crossy_slide_window(map, player);
                 }
             }
             break;

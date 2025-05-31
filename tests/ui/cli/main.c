@@ -26,7 +26,7 @@ void handle_input_variant(CrossyPlayer *player, CrossyMap *map, int key) {
             if(player->current_line > 0) {
                 player->current_line--;
                 if(player->current_line == 0) {
-                    crossy_slide_window(map);
+                    crossy_slide_window(map, player);
                 }
             }
             break;
