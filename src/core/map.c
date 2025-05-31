@@ -209,9 +209,6 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
         return NULL; // TODO(anise): Handle memory allocation failure
     }
 
-<<<<<<< HEAD
-    size_t window_offset = 0;
-=======
     // Generating a first batch of grass
     size_t batch_size = crossy_randint(3, 5);
 
@@ -232,7 +229,6 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
 
     // Continue generating random lines
     size_t window_offset = batch_size;
->>>>>>> main
     while (window_offset < window_size) {
         // Batch size for this iteration
         size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
@@ -242,13 +238,6 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
                          : batch_size;
 
         // For each line in the batch, create a new line with the same type
-<<<<<<< HEAD
-        CrossyObstacleType batch_type = crossy_random_obstacle_type();
-        for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
-            size_t index = window_offset + batch_line;
-            map->lines[index] =
-                crossy_generate_line_with_type(map->line_size, .25, batch_type);
-=======
         CrossyObstacleType     batch_type = crossy_random_obstacle_type();
         CrossyObstacle         obstacle   = crossy_type_to_obstacle(batch_type);
         CrossyObstacleMovement direction  = CROSSY_MOVE_LEFT;
@@ -260,7 +249,6 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
             // Change the direction for the next line
             direction = (direction == CROSSY_MOVE_LEFT) ? CROSSY_MOVE_RIGHT
                                                         : CROSSY_MOVE_LEFT;
->>>>>>> main
         }
 
         // Move to the next batch
@@ -272,16 +260,6 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
     // displayed, but will be used when the player moves up
 
     // Batch size for this iteration
-<<<<<<< HEAD
-    size_t batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
-
-    // For each line in the batch, create a new line with the same type
-    CrossyObstacleType batch_type = crossy_random_obstacle_type();
-    for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
-        size_t index = window_size + batch_line;
-        map->lines[index] =
-            crossy_generate_line_with_type(map->line_size, .25, batch_type);
-=======
     batch_size = crossy_randint(1, CROSSY_MAX_BATCH_SIZE);
 
     // For each line in the batch, create a new line with the same type
@@ -295,7 +273,6 @@ CrossyMap *crossy_create_map(size_t window_size, size_t line_size) {
         // Change the direction for the next line
         direction = (direction == CROSSY_MOVE_LEFT) ? CROSSY_MOVE_RIGHT
                                                     : CROSSY_MOVE_LEFT;
->>>>>>> main
     }
 
     // Initialize remaining_lines with the batch size
@@ -379,11 +356,7 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
     // Player management
     // If the player is on an inverted obstacle, we need to move the player
     // alongside the obstacle
-<<<<<<< HEAD
-    unsigned int current_line =
-=======
     size_t current_line =
->>>>>>> main
         player != NULL ? player->current_line : map->window_size + 1;
     bool player_out_of_map = false;
 
@@ -392,12 +365,7 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
         CrossyObstacle obstacle = crossy_type_to_obstacle(map->lines[i].type);
 
         // If the obstacle is not moving, we skip it
-<<<<<<< HEAD
-        if (obstacle.direction == CROSSY_NO_MOVE ||
-            obstacle.tick_interval % map->tick) {
-=======
         if (obstacle.fixed || (map->tick % obstacle.tick_interval) != 0) {
->>>>>>> main
             continue;
         }
 
@@ -410,15 +378,9 @@ bool crossy_move_obstacles(CrossyMap *map, CrossyPlayer *player) {
     return player_out_of_map;
 }
 
-<<<<<<< HEAD
-void crossy_slide_window(CrossyMap *map) {
-    if (map == NULL) {
-        return;
-=======
 bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
     if (map == NULL) {
         return false;
->>>>>>> main
     }
 
     // Moving down one line
@@ -429,8 +391,6 @@ bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
 
     // Decreasing the current batch
     map->remaining_lines--;
-<<<<<<< HEAD
-=======
 
     // Moving the player down
     if (player != NULL) {
@@ -440,7 +400,6 @@ bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
         player->current_line--;
     }
 
->>>>>>> main
     // If the current batch is not empty, we just move down the lines
     if (map->remaining_lines > 0)
         return true;
@@ -457,13 +416,9 @@ bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
     map->remaining_lines = batch_size;
 
     // For each line in the batch, create a new line with the same type
-<<<<<<< HEAD
-    CrossyObstacleType batch_type = crossy_random_obstacle_type();
-=======
-    CrossyObstacleType batch_type = crossy_random_obstacle_type();
-    CrossyObstacle obstacle = crossy_type_to_obstacle(batch_type);
-    CrossyObstacleMovement direction = CROSSY_MOVE_LEFT;
->>>>>>> main
+    CrossyObstacleType     batch_type = crossy_random_obstacle_type();
+    CrossyObstacle         obstacle   = crossy_type_to_obstacle(batch_type);
+    CrossyObstacleMovement direction  = CROSSY_MOVE_LEFT;
     for (size_t batch_line = 0; batch_line < batch_size; batch_line++) {
         size_t index = map->window_size + batch_line;
         // Don't need to free `map->lines[index]` here, because the lines moved
@@ -474,8 +429,5 @@ bool crossy_slide_window(CrossyMap *map, CrossyPlayer *player) {
         direction = (direction == CROSSY_MOVE_LEFT) ? CROSSY_MOVE_RIGHT
                                                     : CROSSY_MOVE_LEFT;
     }
-<<<<<<< HEAD
-=======
     return true;
->>>>>>> main
 }
