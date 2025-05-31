@@ -16,7 +16,7 @@
 
 # Compiler and flags
 CC = clang
-CFLAGS = -Wall -Wextra -Wpedantic -Isrc/ -lm
+CFLAGS = -Wall -Wextra -Wpedantic -lncurses -Isrc/ -lm
 DEBUGFLAGS = -fsanitize=address -g
 
 # Binary name

@@ -2,9 +2,9 @@
 #include "../../core/map.h"
 #include "../../core/obstacle.h"
 #include "../../core/player.h"
+#include "constants.h"
 #include "game.h"
 #include "titleScreen.h"
-#include "constants.h"
 #include <stdio.h>
 
 #if SDL_ROOT_IS_INCLUDED
@@ -17,9 +17,7 @@
 #include <SDL2/SDL_ttf.h>
 #endif
 
-
 #ifndef TESTING
-
 
 int main(void) {
     if (SDL_Init(SDL_INIT_VIDEO)) {
@@ -35,7 +33,6 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-
     if (IMG_Init(IMG_INIT_PNG) != IMG_INIT_PNG) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in image init: %s",
                      IMG_GetError());
@@ -43,9 +40,9 @@ int main(void) {
     }
     atexit(IMG_Quit);
 
-    SDL_Window *window = SDL_CreateWindow(
-        "Blocky Road", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        WIDTH, HEIGHT, SDL_WINDOW_SHOWN);
+    SDL_Window *window = SDL_CreateWindow("Blocky Road", SDL_WINDOWPOS_CENTERED,
+                                          SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT,
+                                          SDL_WINDOW_SHOWN);
     if (!window) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error in window init: %s",
                      SDL_GetError());
@@ -59,7 +56,8 @@ int main(void) {
                      SDL_GetError());
         exit(-1);
     }
-    int type = 0; // 0 is for the title screen, 1 is for the game (player), 2 is for the game, (AI), 3 is for quitting
+    int type = 0; // 0 is for the title screen, 1 is for the game (player), 2 is
+                  // for the game, (AI), 3 is for quitting
     SDL_Event event;
     while (type != 3) {
         while (SDL_PollEvent(&event)) {
@@ -88,7 +86,7 @@ int main(void) {
     IMG_Quit();
     TTF_Quit();
     SDL_Quit();
-    
+
     return 0;
 }
 

@@ -192,15 +192,16 @@ Path_List *destroy_ieme_path(Path_List *pl, int i) {
 
 CrossyPlayer *crossy_copy_player_ai(CrossyPlayer *player) {
     CrossyPlayer *copy = malloc(sizeof(CrossyPlayer));
-    if (!copy) return NULL;
+    if (!copy)
+        return NULL;
     if (player == NULL) {
-        copy->current_line = 0;
+        copy->current_line     = 0;
         copy->current_position = 0;
-        copy->score = 0;
+        copy->score            = 0;
     } else {
-        copy->current_line = player->current_line;
+        copy->current_line     = player->current_line;
         copy->current_position = player->current_position;
-        copy->score = player->score;
+        copy->score            = player->score;
     }
     return copy;
 }
