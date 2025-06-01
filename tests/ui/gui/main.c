@@ -1,3 +1,5 @@
-#include "snow/snow.h"
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
 
-snow_main();
+#include "snow/snow.h"
