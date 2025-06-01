@@ -77,7 +77,6 @@ int main(void) {
                 default:
                     break;
             }
-            printf("Mode: %d\n", type);
         }
     }
 
