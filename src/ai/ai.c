@@ -3,35 +3,7 @@
 #include <stdlib.h>
 
 #include "../core/core.h"
-
-typedef struct Path_ {
-    int cost; //the cost of the move (Idea from A* algorithm)
-    CrossyPlayerDirection dir; //the direction of the move
-    struct Path_ *next; //the next move (and the next cost of this next move)
-} Path;
-
-typedef struct PathL_ {
-    Path *p; //the path
-    struct PathL_ *next; //the next path_list
-} Path_List;
-
-void print_direction(CrossyPlayerDirection dir){
-    if (dir == CROSSY_PLAYER_LEFT) {
-        printf(" left ");
-    }
-    if (dir == CROSSY_PLAYER_RIGHT) {
-        printf(" right ");
-    }
-    if (dir == CROSSY_PLAYER_UP) {
-        printf(" up ");
-    }
-    if (dir == CROSSY_PLAYER_DOWN) {
-        printf(" down ");
-    }
-    if (dir == CROSSY_PLAYER_NO_MOVE) {
-        printf(" no move ");
-    }
-}
+#include "ai.h"
 
 Path *create_path(int cost, CrossyPlayerDirection dir) {
     Path *p = malloc(sizeof(Path));
