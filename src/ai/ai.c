@@ -400,6 +400,10 @@ CrossyPlayerDirection choose_direction_la_opti(CrossyMap *map, CrossyPlayer *pla
         }
     pl = make_path_list_opti(map, player, pl, depth, visited); //pl is initiated, it transforms in a list with the possible paths
     if (pl == NULL || pl -> p == NULL) {
+        for (size_t i = 0; i < map -> window_size; i++) {
+            free(visited[i]);
+        }
+        free(visited);
         if (pl == NULL) {
             return CROSSY_PLAYER_UP;
         }
@@ -418,7 +422,7 @@ CrossyPlayerDirection choose_direction_la_opti(CrossyMap *map, CrossyPlayer *pla
             mincost = currentcost;
         }
     }
-    for (size_t i = 0; i < map -> line_size; i++) {
+    for (size_t i = 0; i < map -> window_size; i++) {
         free(visited[i]);
     }
     free(visited);
