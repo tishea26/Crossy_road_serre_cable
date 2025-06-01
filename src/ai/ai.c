@@ -3,35 +3,7 @@
 #include <stdlib.h>
 
 #include "../core/core.h"
-
-typedef struct Path_ {
-    int cost; //the cost of the move (Idea from A* algorithm)
-    CrossyPlayerDirection dir; //the direction of the move
-    struct Path_ *next; //the next move (and the next cost of this next move)
-} Path;
-
-typedef struct PathL_ {
-    Path *p; //the path
-    struct PathL_ *next; //the next path_list
-} Path_List;
-
-void print_direction(CrossyPlayerDirection dir){
-    if (dir == CROSSY_PLAYER_LEFT) {
-        printf(" left ");
-    }
-    if (dir == CROSSY_PLAYER_RIGHT) {
-        printf(" right ");
-    }
-    if (dir == CROSSY_PLAYER_UP) {
-        printf(" up ");
-    }
-    if (dir == CROSSY_PLAYER_DOWN) {
-        printf(" down ");
-    }
-    if (dir == CROSSY_PLAYER_NO_MOVE) {
-        printf(" no move ");
-    }
-}
+#include "ai.h"
 
 Path *create_path(int cost, CrossyPlayerDirection dir) {
     Path *p = malloc(sizeof(Path));
@@ -321,7 +293,7 @@ Path_List *make_path_list(CrossyMap *map, CrossyPlayer *player, Path_List *pl, i
 }
 
 CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) {
-    int depth = 3; //can be modified, the depth of the lookahead algorithm
+    int depth = 3; //can be modified, the depth of the lookahead algorithm, not recommmended to use >3 
     Path_List *pl = create_path_list();
     CrossyPlayerDirection Possible_Moves[] = {CROSSY_PLAYER_LEFT, CROSSY_PLAYER_RIGHT, CROSSY_PLAYER_UP, 
                                         CROSSY_PLAYER_DOWN, CROSSY_PLAYER_NO_MOVE};
@@ -429,6 +401,10 @@ CrossyPlayerDirection choose_direction_la_opti(CrossyMap *map, CrossyPlayer *pla
         }
     pl = make_path_list_opti(map, player, pl, depth, visited); //pl is initiated, it transforms in a list with the possible paths
     if (pl == NULL || pl -> p == NULL) {
+        for (size_t i = 0; i < map -> window_size; i++) {
+            free(visited[i]);
+        }
+        free(visited);
         if (pl == NULL) {
             return CROSSY_PLAYER_UP;
         }
@@ -447,7 +423,7 @@ CrossyPlayerDirection choose_direction_la_opti(CrossyMap *map, CrossyPlayer *pla
             mincost = currentcost;
         }
     }
-    for (size_t i = 0; i < map -> line_size; i++) {
+    for (size_t i = 0; i < map -> window_size; i++) {
         free(visited[i]);
     }
     free(visited);
