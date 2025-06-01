@@ -19,7 +19,7 @@
 #ifndef TESTING
 #define TESTING
 
-void launch_game(void) {
+void launch_game(int arg) {
     int ymax, xmax;
     getmaxyx(stdscr, ymax, xmax);
     CrossyMap    *map    = crossy_create_map(ymax - 2, xmax);
@@ -29,7 +29,12 @@ void launch_game(void) {
     init_game(player, xmax);
     keypad(stdscr, TRUE);
     draw_game(map, player, ymax - 2, xmax);
-    game_loop(map, player, ymax - 2, xmax);
+    if (arg == 1){
+        game_loop_ai(map, player, ymax - 2, xmax);
+    }
+    else {
+        game_loop(map, player, ymax - 2, xmax);
+    }
 
     refresh();
     getch();
@@ -43,16 +48,15 @@ int main(void) {
     int op; // launch menu and get chosen option
     int loop = 1;
 
-
     while (loop) {
         op = menu();
         switch (op) {
             case 0: // solo game, launch core program
-                launch_game();
+                launch_game(0);
                 break;
 
-            case 1:
-                printf("Coming later !\n");
+            case 1: //ai game, launch ai program
+                launch_game(1);
                 break;
 
             case 2:
@@ -71,7 +75,7 @@ int main(void) {
             default:
                 break;
         }
-        
+
         usleep(500000);
     }
 

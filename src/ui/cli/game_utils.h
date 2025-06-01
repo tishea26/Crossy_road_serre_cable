@@ -50,9 +50,21 @@ void draw_game(CrossyMap *map, CrossyPlayer *player, int height, int width);
 
 /**
  * @brief Start of the game loop
- * @param None
+ * @param map The map of the game
+ * @param player The player of the game
+ * @param height Height of game window
+ * @param width Width of game window
  */
 void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width);
+
+/**
+ * @brief Start of the game loop for an AI
+ * @param map The map of the game
+ * @param player The player of the game
+ * @param height Height of game window
+ * @param width Width of game window
+ */
+void game_loop_ai(CrossyMap *map, CrossyPlayer *player, int height, int width);
 
 /**
  * @brief Input handling
@@ -63,7 +75,7 @@ void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width);
  * @return the direction in which the player moved: see in handle_input params
  */
 int handle_input(CrossyMap *map, CrossyPlayer *player, int arg, int height,
-                 int width);
+                 int width, int *max_line);
 
 /**
  * @brief Collisions handling, returns 0 if in a no-collision state, -1 if move
