@@ -43,6 +43,7 @@ int main(void) {
     int op; // launch menu and get chosen option
     int loop = 1;
 
+
     while (loop) {
         op = menu();
         switch (op) {
@@ -70,7 +71,7 @@ int main(void) {
             default:
                 break;
         }
-
+        
         usleep(500000);
     }
 

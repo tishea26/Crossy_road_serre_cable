@@ -129,16 +129,9 @@ void draw_game(CrossyMap *map, CrossyPlayer *player, int height, int width) {
 
 void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width) {
     int game_over    = 0;
-    int move_timeout = MV_TIMEOUT - 1;
 
     while (!game_over && player->score < WIN_SCORE) {
         draw_game(map, player, height, width);
-        if (move_timeout == 0) {
-            handle_input(map, player, KEY_UP, height, width);
-            crossy_slide_window(map, player);
-            draw_game(map, player, height, width);
-            move_timeout = MV_TIMEOUT - 1;
-        }
         int direction = handle_input(map, player, -1, height, width);
 
         if (direction == -5) { // special case: out of the map
@@ -149,7 +142,6 @@ void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width) {
 
         crossy_move_obstacles(map,
                               player); // move all the obstacles at every loop
-        move_timeout--;
     }
 
     if (game_over) {
