@@ -12,6 +12,6 @@
 #include <SDL2/SDL_image.h>
 #endif
 
-int *get_ground_texture(CrossyObstacleType type, SDL_Renderer *renderer);
-int *get_obstacle_texture(CrossyObstacleType type, SDL_Renderer *renderer);
+int get_ground_texture(CrossyObstacleType type);
+int get_obstacle_texture(CrossyObstacleType type);
 int  playGame(SDL_Renderer *renderer, int mode);
