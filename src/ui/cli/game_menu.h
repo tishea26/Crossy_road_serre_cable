@@ -1,3 +1,4 @@
+#include <ncurses.h>
 
 #define NB_OPTIONS 5
 #define NB_OPTIONS_GO 3
