@@ -14,7 +14,7 @@
 
 Each `line` in the map is of type `CrossyLine`, defined in `core/map.h`.
 
-A `CrossyLine` has a type (from the `CrossyObstacleType` enum) and an array of booleans. The boolean in `CrossyLine.current_state[i]` represents of the i-th cell in the line is occupied by an obstacle. The type of the obstacle is defined by `CrossyLine.type`.
+A `CrossyLine` has a type (from the `CrossyObstacleType` enum), a direction and an array of booleans. The boolean in `CrossyLine.current_state[i]` represents of the i-th cell in the line is occupied by an obstacle. The type of the obstacle is defined by `CrossyLine.type`.
 
 For example, the following line:
 
@@ -29,6 +29,7 @@ With `▒▒▒▒` representing a cell occupied with a car, would be represente
 ```c
 CrossyLine line = {
     .type = CROSSY_CAR,
+    .direction = CROSSY_MOVE_RIGHT, // or CROSSY_MOVE_LEFT
     .current_state = {1, 0, 0, 1, 0, 0, 0, 1},
 };
 ```
