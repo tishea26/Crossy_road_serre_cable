@@ -1,4 +1,5 @@
 #include "game_utils.h"
+#include "game_menu.h"
 
 #include "../../core/core.h"
 #include "../../core/map.h"
@@ -122,7 +123,7 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
     move(HEIGHT + 1, 0);
     printw("Score: %d", (int)player->score);
     move(HEIGHT + 2, 0);
-    printw("Press Z, Q, S, D or the arrow keys to move, q to quit.");
+    printw("Press Z, Q, S, D or the arrow keys to move.");
     refresh();
 }
 
