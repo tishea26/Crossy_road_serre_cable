@@ -1,7 +1,5 @@
 #include <ncurses.h>
-
-#define NB_OPTIONS 5
-#define mod(a, b) (a % b) < 0 ? (a % b) + b : (a % b) //real modulo operator, not remainder as %
+#include "game_menu.h"
 
 void print_highlighted_option(WINDOW *win, int op){
 	switch (op){
@@ -61,11 +59,7 @@ void print_highlighted_option(WINDOW *win, int op){
 	}
 }
 
-void launch_option(int op){
-	return;
-}
-
-int main(void){
+int menu(void){
     initscr();
 	curs_set(0);
 	noecho();
@@ -118,9 +112,7 @@ int main(void){
 		}
 	}
 
-	launch_option(op);
-
     endwin();
 
-    return 0;
+    return op;
 }

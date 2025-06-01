@@ -1,4 +1,5 @@
 #include "game_utils.h"
+
 #include "../../core/core.h"
 #include "../../core/map.h"
 #include "../../core/next.h"
