@@ -1,13 +1,13 @@
 # CLI Documentation
 
 ## Index
-- [CLI Documentation](#-cli-documentation)
-- [Index](#-index)
-- [Overview](#-overview)
-- [Dependencies](#-dependencies)
-- [Building](#-building)
-- [How it works](#-how-it-works)
-- [Credits](#-credits)
+- [CLI Documentation](# -cli-documentation)
+- [Index](# -index)
+- [Overview](# -overview)
+- [Dependencies](# -dependencies)
+- [Building](# -building)
+- [How it works](# -how-it-works)
+- [Credits](# -credits)
 
 ## Overview
 
