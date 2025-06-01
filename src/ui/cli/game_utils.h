@@ -72,6 +72,9 @@ void game_loop_ai(CrossyMap *map, CrossyPlayer *player, int height, int width);
  * @param map map of the game
  * @param arg optional, to infer input to the function, if -1 then handle_input
  * takes the user input
+ * @param height height of the game window
+ * @param width width of the game window
+ * @param max_line number of the furthest line reached yet
  * @return the direction in which the player moved: see in handle_input params
  */
 int handle_input(CrossyMap *map, CrossyPlayer *player, int arg, int height,
@@ -87,6 +90,10 @@ int handle_input(CrossyMap *map, CrossyPlayer *player, int arg, int height,
  */
 int handle_collision(CrossyMap *map, CrossyPlayer *player, int direction);
 
+/*
+MISCELLANEOUS - Optional or less important functions, for later
+*/
+
 /**
  * @brief Game Over screen when all the lives are consumed
  * @param None
@@ -98,9 +105,5 @@ void game_over_screen(int height, int width);
  * @param None
  */
 void win_screen(int height, int width);
-
-/*
-MISCELLANEOUS - Optional or less important functions, for later
-*/
 
 #endif

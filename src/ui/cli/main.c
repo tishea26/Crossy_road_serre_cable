@@ -29,10 +29,9 @@ void launch_game(int arg) {
     init_game(player, xmax);
     keypad(stdscr, TRUE);
     draw_game(map, player, ymax - 2, xmax);
-    if (arg == 1){
+    if (arg == 1) {
         game_loop_ai(map, player, ymax - 2, xmax);
-    }
-    else {
+    } else {
         game_loop(map, player, ymax - 2, xmax);
     }
 
@@ -55,7 +54,7 @@ int main(void) {
                 launch_game(0);
                 break;
 
-            case 1: //ai game, launch ai program
+            case 1: // ai game, launch ai program
                 launch_game(1);
                 break;
 

@@ -23,7 +23,7 @@ void init_game(CrossyPlayer *player, int width) {
     init_pair(COLOR_END, COLOR_MAGENTA, COLOR_BLACK);
 
     // Player's initial position
-    player->current_line    = 0;
+    player->current_line     = 0;
     player->current_position = width / 2;
 }
 
@@ -131,9 +131,9 @@ void draw_game(CrossyMap *map, CrossyPlayer *player, int height, int width) {
 }
 
 void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width) {
-    int game_over    = 0;
-    int* max_line = malloc(sizeof(int));
-    max_line[0] = (int)(player->current_line);
+    int  game_over = 0;
+    int *max_line  = malloc(sizeof(int));
+    max_line[0]    = (int)(player->current_line);
 
     while (!game_over && player->score < WIN_SCORE) {
         draw_game(map, player, height, width);
@@ -147,7 +147,7 @@ void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width) {
 
         crossy_move_obstacles(map,
                               player); // move all the obstacles at every loop
-        if ((int)((int)(player->current_line)) > max_line[0]){
+        if ((int)((int)(player->current_line)) > max_line[0]) {
             player->score++;
             max_line[0]++;
         }
@@ -162,32 +162,34 @@ void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width) {
 }
 
 void game_loop_ai(CrossyMap *map, CrossyPlayer *player, int height, int width) {
-    int game_over    = 0;
-    int* max_line = malloc(sizeof(int));
-    max_line[0] = (int)(player->current_line);
+    int  game_over = 0;
+    int *max_line  = malloc(sizeof(int));
+    max_line[0]    = (int)(player->current_line);
 
     while (!game_over && player->score < WIN_SCORE) {
         draw_game(map, player, height, width);
+        crossy_move_obstacles(map,
+                              player); // move all the obstacles at every loop
         int key = 0;
-        switch(choose_direction_la(map, player)){
+        switch (choose_direction_la(map, player)) {
             case CROSSY_PLAYER_DOWN:
-            key = KEY_DOWN;
-            break;
+                key = KEY_UP;
+                break;
 
             case CROSSY_PLAYER_UP:
-            key = KEY_UP;
-            break;
+                key = KEY_DOWN;
+                break;
 
             case CROSSY_PLAYER_LEFT:
-            key = KEY_LEFT;
-            break;
+                key = KEY_RIGHT;
+                break;
 
             case CROSSY_PLAYER_RIGHT:
-            key = KEY_RIGHT;
-            break;
+                key = KEY_LEFT;
+                break;
 
             default:
-            break;
+                break;
         }
 
         int direction = handle_input(map, player, key, height, width, max_line);
@@ -198,9 +200,7 @@ void game_loop_ai(CrossyMap *map, CrossyPlayer *player, int height, int width) {
             game_over = handle_collision(map, player, direction);
         }
 
-        crossy_move_obstacles(map,
-                              player); // move all the obstacles at every loop
-        if ((int)(player->current_line) > max_line[0]){
+        if ((int)(player->current_line) > max_line[0]) {
             player->score++;
             max_line[0]++;
         }

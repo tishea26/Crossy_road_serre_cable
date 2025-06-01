@@ -1,13 +1,13 @@
+#include "ai.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "ai.h"
 
 #include "../core/core.h"
 
 typedef struct Path_ {
-    int cost;                  // the cost of the move (Idea from A* algorithm)
-    CrossyPlayerDirection dir; // the direction of the move
+    int                   cost; // the cost of the move (Idea from A* algorithm)
+    CrossyPlayerDirection dir;  // the direction of the move
     struct Path_ *next; // the next move (and the next cost of this next move)
 } Path;
 
@@ -287,7 +287,7 @@ bool play_simulation(CrossyMap *map, CrossyPlayer *player, Path *p) {
 }
 
 ///////////////////////////////////////FIRST LOOKAHEAD
-///AI///////////////////////////////////////////////////////////
+/// AI///////////////////////////////////////////////////////////
 
 // transform the Path_List pl (previously filled with up to the 5 possibles
 // moves, depending on the dangerosity of the move) in a Path_List with the
@@ -383,7 +383,7 @@ CrossyPlayerDirection choose_direction_la(CrossyMap    *map,
 }
 
 ///////////////////////////////////////OPTIMIZED LOOKAHEAD
-///AI///////////////////////////////////////////////////////////
+/// AI///////////////////////////////////////////////////////////
 
 // transform the Path_List pl (previously filled with up to the 5 possibles
 // moves, depending on the dangerosity of the move) in a Path_List with the
@@ -505,7 +505,7 @@ CrossyPlayerDirection choose_direction_la_opti(CrossyMap    *map,
 }
 
 ///////////////////////////////////////GREEDY
-///AI///////////////////////////////////////////////////////////
+/// AI///////////////////////////////////////////////////////////
 
 bool safe(CrossyMap *map, CrossyPlayer *player) {
     CrossyMap    *copiedmap    = crossy_copy_map(map);          // simulation
