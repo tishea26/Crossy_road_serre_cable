@@ -320,7 +320,7 @@ Path_List *make_path_list(CrossyMap *map, CrossyPlayer *player, Path_List *pl, i
 }
 
 CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player) {
-    int depth = 3; //can be modified, the depth of the lookahead algorithm
+    int depth = 3; //can be modified, the depth of the lookahead algorithm, not recommmended to use >3 
     Path_List *pl = create_path_list();
     CrossyPlayerDirection Possible_Moves[] = {CROSSY_PLAYER_LEFT, CROSSY_PLAYER_RIGHT, CROSSY_PLAYER_UP, 
                                         CROSSY_PLAYER_DOWN, CROSSY_PLAYER_NO_MOVE};
