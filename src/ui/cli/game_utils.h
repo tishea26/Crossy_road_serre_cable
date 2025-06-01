@@ -21,8 +21,8 @@
 
 #define HEIGHT 20
 #define WIDTH 40
-#define WIN_SCORE 10
-#define MV_TIMEOUT 3
+#define WIN_SCORE 1000
+#define MV_TIMEOUT 5
 
 #define COLOR_PLAYER 0
 #define COLOR_OBSTACLE 1
