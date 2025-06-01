@@ -60,7 +60,7 @@ To refresh the lines in the map, the user should call the `crossy_slide_window` 
 > [!NOTE]  
 > The `crossy_slide_window` function should be called at each frame of the game loop, so that the lines are updated in real time.
 
-This function returns a boolean value indicating whether the player has moved out of the map (for example when ON a moving object). If the player has moved out of the map, the game should end.
+This function returns a boolean value indicating whether the player has moved out of the map (for example when at the bottom of the map). If the player has moved out of the map, the game should end.
 
 ### Destroying the map
 
