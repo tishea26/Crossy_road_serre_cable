@@ -39,20 +39,20 @@ BASE FUNCTIONS - For the game to work
  * @brief Initialisation of the game / Game Menu.
  * @param player player of the game
  */
-void init_game(CrossyPlayer *player);
+void init_game(CrossyPlayer *player, int width);
 
 /**
  * @brief Drawing of the game (map, player) in ncurses window.A_ALTCHARSET
  * @param map The map of the game
  * @param player The player of the game
  */
-void draw_game(CrossyMap *map, CrossyPlayer *player);
+void draw_game(CrossyMap *map, CrossyPlayer *player, int height, int width);
 
 /**
  * @brief Start of the game loop
  * @param None
  */
-void game_loop(CrossyMap *map, CrossyPlayer *player);
+void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width);
 
 /**
  * @brief Input handling
@@ -62,7 +62,8 @@ void game_loop(CrossyMap *map, CrossyPlayer *player);
  * takes the user input
  * @return the direction in which the player moved: see in handle_input params
  */
-int handle_input(CrossyMap *map, CrossyPlayer *player, int arg);
+int handle_input(CrossyMap *map, CrossyPlayer *player, int arg, int height,
+                 int width);
 
 /**
  * @brief Collisions handling, returns 0 if in a no-collision state, -1 if move
@@ -78,13 +79,13 @@ int handle_collision(CrossyMap *map, CrossyPlayer *player, int direction);
  * @brief Game Over screen when all the lives are consumed
  * @param None
  */
-void game_over_screen(void);
+void game_over_screen(int height, int width);
 
 /**
  * @brief Win screen when we finish the map (ending map mode, not infinite)
  * @param None
  */
-void win_screen(void);
+void win_screen(int height, int width);
 
 /*
 MISCELLANEOUS - Optional or less important functions, for later

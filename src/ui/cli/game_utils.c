@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void init_game(CrossyPlayer *player) {
+void init_game(CrossyPlayer *player, int width) {
     // Colours initialisation
     start_color();
     init_pair(COLOR_PLAYER, COLOR_GREEN, COLOR_BLACK);
@@ -21,17 +21,17 @@ void init_game(CrossyPlayer *player) {
 
     // Player's initial position
     player->current_line     = 0;
-    player->current_position = WIDTH / 2;
+    player->current_position = width / 2;
 }
 
-void draw_game(CrossyMap *map, CrossyPlayer *player) {
+void draw_game(CrossyMap *map, CrossyPlayer *player, int height, int width) {
     clear();
 
     // int window_height = (int)(sizeof(map->lines)/sizeof(int));
     // int window_width = (int)(sizeof(map->lines[0])/sizeof(int));
 
-    for (int i = 0; i < HEIGHT; i++) {
-        for (int j = 0; j < WIDTH; j++) {
+    for (int i = 0; i < height; i++) {
+        for (int j = 0; j < width; j++) {
             // place cursor at position i, j to draw
             move(i, j);
 
@@ -120,26 +120,26 @@ void draw_game(CrossyMap *map, CrossyPlayer *player) {
     attroff(COLOR_PAIR(COLOR_PLAYER));
 
     // Show game info
-    move(HEIGHT + 1, 0);
-    printw("Score: %d", (int)player->score);
-    move(HEIGHT + 2, 0);
+    move(height + 1, 0);
+    printw("Score: %d\t", (int)player->score);
+    move(height + 2, 0);
     printw("Press Z, Q, S, D or the arrow keys to move.");
     refresh();
 }
 
-void game_loop(CrossyMap *map, CrossyPlayer *player) {
+void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width) {
     int game_over    = 0;
     int move_timeout = MV_TIMEOUT - 1;
 
     while (!game_over && player->score < WIN_SCORE) {
-        draw_game(map, player);
+        draw_game(map, player, height, width);
         if (move_timeout == 0) {
-            handle_input(map, player, KEY_UP);
+            handle_input(map, player, KEY_UP, height, width);
             crossy_slide_window(map, player);
-            draw_game(map, player);
+            draw_game(map, player, height, width);
             move_timeout = MV_TIMEOUT - 1;
         }
-        int direction = handle_input(map, player, -1);
+        int direction = handle_input(map, player, -1, height, width);
 
         if (direction == -5) { // special case: out of the map
             game_over = 1;
@@ -153,13 +153,14 @@ void game_loop(CrossyMap *map, CrossyPlayer *player) {
     }
 
     if (game_over) {
-        game_over_screen();
+        game_over_screen(height, width);
         return;
     }
-    win_screen();
+    win_screen(height, width);
 }
 
-int handle_input(CrossyMap *map, CrossyPlayer *player, int arg) {
+int handle_input(CrossyMap *map, CrossyPlayer *player, int arg, int height,
+                 int width) {
     int direction = 0;
     int ch        = arg;
     if (arg == -1) {
@@ -191,14 +192,14 @@ int handle_input(CrossyMap *map, CrossyPlayer *player, int arg) {
         case 's':
         case 'S':
         case KEY_DOWN:
-            if (player->current_line == HEIGHT - 1) {
+            if (player->current_line == height - 1) {
                 crossy_slide_window(map, player);
             }
-            if (player->current_line < HEIGHT - 1) {
+            if (player->current_line < height - 1) {
                 player->current_line++;
                 direction = 2;
                 player->score++;
-                if (player->current_line == HEIGHT - 1) {
+                if (player->current_line == height - 1) {
                     crossy_slide_window(map, player);
                 }
             }
@@ -207,7 +208,7 @@ int handle_input(CrossyMap *map, CrossyPlayer *player, int arg) {
         case 'd':
         case 'D':
         case KEY_RIGHT:
-            if (player->current_position < WIDTH - 1) {
+            if (player->current_position < width - 1) {
                 player->current_position++;
                 direction = 1;
             }
@@ -270,19 +271,19 @@ int handle_collision(CrossyMap *map, CrossyPlayer *player, int direction) {
     return collision;
 }
 
-void game_over_screen(void) {
+void game_over_screen(int height, int width) {
     clear();
-    mvprintw(HEIGHT / 2, WIDTH / 2, "Game Over ! Try again next time ;)");
-    mvprintw(HEIGHT / 2 + 1, WIDTH / 2, "Press a key to continue...");
+    mvprintw(height / 2, width / 2, "Game Over ! Try again next time ;)");
+    mvprintw(height / 2 + 1, width / 2, "Press a key to continue...");
     refresh();
     getch();
 }
 
-void win_screen(void) {
+void win_screen(int height, int width) {
     clear();
-    mvprintw(HEIGHT / 2, WIDTH / 2,
+    mvprintw(height / 2, width / 2,
              "Congratulations ! You finished the level.");
-    mvprintw(HEIGHT / 2 + 1, WIDTH / 2, "Press a key to continue...");
+    mvprintw(height / 2 + 1, width / 2, "Press a key to continue...");
     refresh();
     getch();
 }

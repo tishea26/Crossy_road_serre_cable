@@ -20,14 +20,16 @@
 #define TESTING
 
 void launch_game(void) {
-    CrossyMap    *map    = crossy_create_map(HEIGHT, WIDTH);
+    int ymax, xmax;
+    getmaxyx(stdscr, ymax, xmax);
+    CrossyMap    *map    = crossy_create_map(ymax - 2, xmax);
     CrossyPlayer *player = crossy_create_player(map);
 
     initscr();
-    init_game(player);
+    init_game(player, xmax);
     keypad(stdscr, TRUE);
-    draw_game(map, player);
-    game_loop(map, player);
+    draw_game(map, player, ymax - 2, xmax);
+    game_loop(map, player, ymax - 2, xmax);
 
     refresh();
     getch();
@@ -40,7 +42,6 @@ void launch_game(void) {
 int main(void) {
     int op; // launch menu and get chosen option
     int loop = 1;
-
 
     while (loop) {
         op = menu();
@@ -69,7 +70,7 @@ int main(void) {
             default:
                 break;
         }
-        
+
         usleep(500000);
     }
 
