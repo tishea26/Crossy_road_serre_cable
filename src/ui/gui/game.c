@@ -46,6 +46,12 @@ void create_text(SDL_Renderer *renderer, char *text, int x, int y, int size) {
     SDL_Surface *surfaceScore = TTF_RenderText_Solid(crossyFont, text, color);
 
     SDL_Texture *score = SDL_CreateTextureFromSurface(renderer, surfaceScore);
+    if (surfaceScore == NULL || score == NULL) {
+        fprintf(stderr, "Error creating texture from surface: %s\n",
+                SDL_GetError());
+        TTF_CloseFont(crossyFont);
+        return;
+    }
     SDL_Rect     textRect = {x, y, surfaceScore->w, surfaceScore->h};
     SDL_RenderCopy(renderer, score, NULL, &textRect);
     SDL_FreeSurface(surfaceScore);
@@ -194,6 +200,13 @@ int playGame(SDL_Renderer *renderer, int mode) {
             }
         }
 
+        bool playerCollision = Crossy.colliding(map, player);
+        if (playerCollision) {
+            // Handle collision
+            collision++;
+            collideColorFactor = 10;
+        }
+
         // Handle events
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
@@ -222,12 +235,13 @@ int playGame(SDL_Renderer *renderer, int mode) {
             }
         }
         if (obstacle_current_tick % OBSTACLES_TICK_RATE == 0) {
-            if (mode == 2) {
-                CrossyPlayerDirection direction =
-                    choose_direction_la(map, player);
-                currentDirection =
-                    crossyDirectionToInt(direction); // Convert to int
-                Crossy.move_player(map, player, direction);
+            if (collision <= 0) {
+                if (mode == 2) {
+                    CrossyPlayerDirection direction = choose_direction_la(map, player);
+                    currentDirection =
+                        crossyDirectionToInt(direction); // Convert to int
+                    Crossy.move_player(map, player, direction);
+                }
             }
         }
         // Check slide window first for animation and collision
@@ -235,12 +249,7 @@ int playGame(SDL_Renderer *renderer, int mode) {
             Crossy.slide_window(map, player);
             Crossy.slide_window(map, player);
         }
-        bool playerCollision = Crossy.colliding(map, player);
-        if (playerCollision) {
-            // Handle collision
-            collision++;
-            collideColorFactor = 10;
-        }
+        
 
         // Render background
         SDL_RenderClear(renderer);
@@ -386,3 +395,4 @@ int playGame(SDL_Renderer *renderer, int mode) {
 
     return mode;
 }
+
