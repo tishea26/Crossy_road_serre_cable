@@ -73,6 +73,7 @@ CrossyPlayerDirection choose_direction_la(CrossyMap *map, CrossyPlayer *player);
  * @param player The AI player
  * @return Direction to move the player
  */
-CrossyPlayerDirection choose_direction_la_opti(CrossyMap *map, CrossyPlayer *player);
+CrossyPlayerDirection choose_direction_la_opti(CrossyMap    *map,
+                                               CrossyPlayer *player);
 
 #endif // CROSSY_AI_H
