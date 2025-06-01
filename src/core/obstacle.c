@@ -21,6 +21,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.inverted      = false;
             obstacle.blocking      = true;
             obstacle.probability   = 0.25;
+            obstacle.length        = 1;
             break;
         }
         case CROSSY_CAR: {
@@ -29,7 +30,8 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 2;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
-            obstacle.probability   = 0.20;
+            obstacle.probability   = 0.10;
+            obstacle.length        = 2;
             break;
         }
         case CROSSY_TRUCK: {
@@ -38,7 +40,8 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.tick_interval = 3;
             obstacle.inverted      = false;
             obstacle.blocking      = false;
-            obstacle.probability   = 0.15;
+            obstacle.probability   = 0.05;
+            obstacle.length        = 3;
             break;
         }
         case CROSSY_LOG: {
@@ -48,6 +51,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.inverted      = true;
             obstacle.blocking      = false;
             obstacle.probability   = 0.30;
+            obstacle.length        = 3;
             break;
         }
         case CROSSY_TURTLE: {
@@ -57,6 +61,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.inverted      = true;
             obstacle.blocking      = false;
             obstacle.probability   = 0.40;
+            obstacle.length        = 2;
             break;
         }
         default:
@@ -66,6 +71,7 @@ CrossyObstacle crossy_type_to_obstacle(CrossyObstacleType type) {
             obstacle.inverted      = false;
             obstacle.blocking      = true;
             obstacle.probability   = 0.25;
+            obstacle.length        = 1;
             // Handle invalid type by returning a default obstacle
             break;
     }

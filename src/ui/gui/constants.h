@@ -13,7 +13,6 @@
 #define WIDTH_TILES WIDTH / TILE_SIZE
 #define HEIGTH_TILES HEIGHT / TILE_SIZE * 2
 
-
 // Animation constants
 #define FRAME_BUFFER 3
 
@@ -34,4 +33,3 @@
 #define TURTLE_TEXTURE 6
 #define LOG_TEXTURE 7
 #define PLAYER_TEXTURE 8
-

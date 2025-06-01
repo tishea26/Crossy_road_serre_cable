@@ -11,6 +11,7 @@ CrossyPlayer *crossy_create_player(CrossyMap *map) {
     player->current_line     = 0;
     player->current_position = map->line_size / 2;
     player->score            = 0;
+    player->max_line         = 0;
     return player;
 }
 
@@ -73,17 +74,23 @@ void crossy_move_player(CrossyMap *map, CrossyPlayer *player,
             return;
     }
 
-    CrossyLine current_line = map->lines[player->current_line];
-    bool on_obstacle = current_line.current_state[player->current_position];
+    CrossyLine next_line = map->lines[new_line];
+    bool on_obstacle = next_line.current_state[new_position];
 
-    if (crossy_type_to_obstacle(current_line.type).blocking && on_obstacle) {
+    CrossyObstacle obstacle = crossy_type_to_obstacle(next_line.type);
+    if (obstacle.blocking && on_obstacle) {
         // If the player is on an obstacle and the obstacle is blocking, don't
         // move
         return;
     }
 
-    if (direction == CROSSY_PLAYER_UP) {
-        player->score++; // Increase score when moving forward
+    if (new_line > player->max_line) {
+        if (direction == CROSSY_PLAYER_UP) {
+            player->score++; // Increase score when moving forward for the first
+                             // time
+        }
+
+        player->max_line = new_line;
     }
 
     // Update player position
