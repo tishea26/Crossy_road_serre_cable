@@ -96,13 +96,16 @@ MISCELLANEOUS - Optional or less important functions, for later
 
 /**
  * @brief Game Over screen when all the lives are consumed
- * @param None
+ * @param height height of the game window
+ * @param width width of the game window
+ * @param score score of the player
  */
-void game_over_screen(int height, int width);
+void game_over_screen(int height, int width, int score);
 
 /**
  * @brief Win screen when we finish the map (ending map mode, not infinite)
- * @param None
+ * @param height height of the game window
+ * @param width width of the game window
  */
 void win_screen(int height, int width);
 

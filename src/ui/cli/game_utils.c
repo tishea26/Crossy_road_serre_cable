@@ -155,7 +155,7 @@ void game_loop(CrossyMap *map, CrossyPlayer *player, int height, int width) {
 
     free(max_line);
     if (game_over) {
-        game_over_screen(height, width);
+        game_over_screen(height, width, player->score);
         return;
     }
     win_screen(height, width);
@@ -208,7 +208,7 @@ void game_loop_ai(CrossyMap *map, CrossyPlayer *player, int height, int width) {
 
     free(max_line);
     if (game_over) {
-        game_over_screen(height, width);
+        game_over_screen(height, width, player->score);
         return;
     }
     win_screen(height, width);
@@ -326,10 +326,11 @@ int handle_collision(CrossyMap *map, CrossyPlayer *player, int direction) {
     return collision;
 }
 
-void game_over_screen(int height, int width) {
+void game_over_screen(int height, int width, int score) {
     clear();
-    mvprintw(height / 2, width / 2, "Game Over ! Try again next time ;)");
-    mvprintw(height / 2 + 1, width / 2, "Press a key to continue...");
+    mvprintw(height / 2, width / 2 - 17, "Game Over ! Try again next time ;)");
+    mvprintw(height / 2 + 1, width / 2 - 9, "Your score was %d", score);
+    mvprintw(height / 2 + 2, width / 2 - 13, "Press a key to continue...");
     refresh();
     getch();
 }
