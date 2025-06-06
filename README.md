@@ -1,5 +1,3 @@
-# Crossy
-
 <p align="center">
   <img src="./assets/core/BlockyRoadTitle.png" height="300px" />
 </p>
@@ -11,6 +9,9 @@
 ## Table of Contents
 
 - [Table of Contents](#table-of-contents)
+- [Game Images](#game-images)
+  - [CLI Version](#cli-version)
+  - [GUI Version](#gui-version)
 - [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
@@ -20,12 +21,28 @@
 - [Acknowledgements](#acknowledgements)
 - [Disclaimer](#disclaimer)
 
+## Game Images
+
+### CLI Version
+ 
+<p align="center">
+  <img src="./assets/core/CLIVersion.png" height="300px" />
+</p>
+
+### GUI Version
+
+<p align="center">
+  <img src="./assets/core/SDLVersion.png" height="300px" />
+</p>
+
 ## Getting Started
 
 ### Prerequisites
 
 - [GNU Make](https://www.gnu.org/software/make/)
 - [SDL2](https://www.libsdl.org/)
+  - [sdl2-image](https://github.com/libsdl-org/SDL_image/tree/SDL2)
+  - [sdl2-ttf](https://github.com/libsdl-org/SDL_ttf/tree/SDL2)
 - A C compiler (e.g. [GCC](https://gcc.gnu.org/), [Clang](https://clang.llvm.org/))
 
 ### Installation
@@ -40,6 +57,13 @@
 
    ```sh
    git submodule update --init --recursive
+   ```
+
+3. If necessary, download the dependencies
+
+   ```sh
+   # One line solution for Ubuntu
+   apt-get update && apt-get install -y clang make libsdl2-dev libsdl2-2.0-0 libsdl2-ttf-dev libsdl2-image-dev
    ```
 
 3. Build the project
