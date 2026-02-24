@@ -9,6 +9,7 @@
 ## Table of Contents
 
 - [Table of Contents](#table-of-contents)
+- [Contributors] (#contributors)
 - [Game Images](#game-images)
   - [CLI Version](#cli-version)
   - [GUI Version](#gui-version)
@@ -20,6 +21,13 @@
 - [License](#license)
 - [Acknowledgements](#acknowledgements)
 - [Disclaimer](#disclaimer)
+
+## Contributors
+
+- [Animenosekai] (https://github.com/Animenosekai) animenosekai.mail@gmail.com
+- [Salif V.](https://github.com/SalifVrt)
+- [Nicolas R.](https://github.com/Azuras03)
+- Marion K. (me)
 
 ## Game Images
 
